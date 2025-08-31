@@ -30,15 +30,28 @@
 
   <!-- Custom CSS Styles -->
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f7fafc; }
-    .scroll-hidden::-webkit-scrollbar { display: none; }
-    .scroll-hidden { -ms-overflow-style: none; scrollbar-width: none; }
+    body { 
+        font-family: 'Inter', sans-serif; 
+        background-color: #f7fafc; 
+    }
+    .scroll-hidden::-webkit-scrollbar { 
+        display: none; 
+    }
+    .scroll-hidden { 
+        -ms-overflow-style: none; 
+        scrollbar-width: none; 
+    }
 
-    #search-container.collapsed { max-height: 0; opacity: 0; overflow: hidden; margin-top: 0; }
-    #search-container.expanded { max-height: 200px; opacity: 1; margin-top: 1rem; }
 
-    #main-nav { transition: all .3s ease-in-out; }
-    #main-nav.sticky-scrolled { border-radius: 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06); }
+    #main-nav { 
+        transition: all .3s ease-in-out; 
+        }
+
+    #main-nav.sticky-scrolled { 
+        border-radius: 0; 
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06); 
+        }
+        
 
     #total-cost-button {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
@@ -243,15 +256,15 @@
     <div id="mainContent" class="flex-grow flex flex-col w-full px-4 transition-all z-10">
       <div class="sticky top-0 z-40">
         <!-- Navigation Bar -->
-        <nav id="main-nav" class="bg-white shadow-md p-4 w-full flex flex-col md:flex-row justify-between items-center h-auto md:h-16 text-primary relative z-40 rounded-xl mb-4">
+        <nav id="main-nav" class="bg-white shadow-md p-4 w-full flex flex-row md:flex-row justify-between items-center h-auto md:h-16 text-primary relative z-40 rounded-xl mb-4">
           <!-- Logo -->
-          <div class="flex items-center w-full md:w-auto mb-4 md:mb-0">
+          <div class="flex items-center w-auto md:w-auto mb-4 md:mb-0">
             <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/MWG_LOGO_3.PNG" alt="Company Logo" class="h-10 sm:h-12 transform scale-150 origin-left">
           </div>
           <!-- Search and Cart Container -->
-          <div class="flex items-center space-x-2 relative w-full md:w-auto">
+          <div class="flex items-center space-x-2 relative w-auto md:w-auto">
             <!-- Search Bar -->
-            <div id="search-container" class="flex-grow flex justify-center w-full md:w-auto">
+            <div id="search-container" class="flex-grow flex justify-center w-auto md:w-auto">
               <input id="product-search" type="text" placeholder="Search products..." class="w-full md:w-64 px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all" aria-label="Product search">
             </div>
           
@@ -899,7 +912,7 @@
                 // If the clicked item was not active, open it
                 if (!isActive) {
                     question.classList.add('active');
-                    answer.style.maxHeight = '99999px'; // Use a large value for fluid height
+                    answer.style.maxHeight = '9999px'; // Use a large value for fluid height
                     answer.style.paddingTop = '1.5rem';
                     answer.style.paddingBottom = '1.5rem';
                 }
