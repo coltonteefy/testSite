@@ -608,17 +608,30 @@
         const product = productsToRender[key];
         const isOutOfStock = (product.currentInventory || 0) <= 0;
         const productCard = document.createElement('div');
-        productCard.className = `bg-white rounded-xl glowing-border overflow-hidden flex flex-col items-start p-4 transition-transform duration-300 relative ${isOutOfStock ? 'opacity-70' : ''}`;
+        productCard.className = `bg-white rounded-xl glowing-border overflow-hidden flex flex-col justify-end p-4 transition-transform duration-300 relative ${isOutOfStock ? 'opacity-70' : ''}`;
         const vialWeight = product.totalVialWeight ? `${product.totalVialWeight}mg` : 'N/A';
         const inventory = (product.currentInventory !== undefined) ? product.currentInventory : 'N/A';
         const priceValue = (product.sellPricePerVial !== undefined) ? product.sellPricePerVial : product.price;
         const priceDisplay = (typeof priceValue === 'number') ? `$${priceValue.toFixed(2)}` : 'Price N/A';
-        let buttonHtml;
+        
+        const coaButtonDisabled = !product.coa;
+        const coaButtonClasses = coaButtonDisabled 
+          ? 'bg-transparent border-2 border-gray-400 text-gray-400 cursor-not-allowed'
+          : 'bg-transparent border-2 border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white';
+
+        let buttonsHtml;
+
         if (isOutOfStock) {
-          buttonHtml = `<button class="w-full bg-gray-400 text-white font-bold py-2 rounded-lg cursor-not-allowed" disabled>Out of Stock</button>`;
+          buttonsHtml = `<div class="w-full mt-4"><button class="w-full bg-gray-400 text-white font-bold py-2 rounded-lg cursor-not-allowed" disabled>Out of Stock</button></div>`;
         } else {
-          buttonHtml = `<button class="addToCartBtn w-full bg-primary-blue text-white font-bold py-2 rounded-lg hover:bg-primary-blue-dark transition-colors duration-300" data-product-id="${key}">Add to Cart</button>`;
+          buttonsHtml = `
+            <div class="flex justify-between items-center w-full mt-4">
+              <button class="coaBtn ${coaButtonClasses} font-bold py-2 px-4 rounded-lg transition-colors duration-300 flex-1 flex items-center justify-center space-x-2 mr-2" data-coa-url="${product.coa || ''}" ${coaButtonDisabled ? 'disabled' : ''}><i class="fa-solid fa-file-invoice"></i><span>COA</span></button>
+              <button class="addToCartBtn bg-primary-blue text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-blue-dark transition-colors flex-1 flex items-center justify-center space-x-2 ml-2" data-product-id="${key}"><i class="fa-solid fa-plus"></i><span>Add</span></button>
+            </div>
+          `;
         }
+        
         const outOfStockBadge = isOutOfStock ? `
           <div class="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center pointer-events-none">
             <span class="text-white text-xl font-bold tracking-wider uppercase bg-red-600 px-4 py-2 rounded-lg shadow-lg rotate-12">
@@ -626,16 +639,23 @@
             </span>
           </div>` : '';
         productCard.innerHTML = `
-          <div class="relative w-full overflow-hidden rounded-md mb-4">
-            <img src="${product.image || ''}" onerror="this.onerror=null;this.src='${productPlaceholder}';" alt="Product Image" class="w-full h-auto object-contain">
-            ${outOfStockBadge}
+          <div class="flex flex-col flex-grow items-start w-full">
+            <div class="relative w-full overflow-hidden rounded-md">
+              <img src="${product.image || ''}" onerror="this.onerror=null;this.src='${productPlaceholder}';" alt="Product Image" class="w-full h-auto object-contain">
+              ${outOfStockBadge}
+            </div>
+            <div class="flex flex-col w-full mt-4">
+              <h3 class="text-xl font-bold text-gray-800">${product.name || key}</h3>
+              <p class="text-lg font-bold text-primary-blue-dark mb-2">${priceDisplay}</p>
+            </div>
           </div>
-          <h3 class="text-xl font-bold text-gray-800">${product.name || key}</h3>
-          <p class="text-gray-500 text-sm mt-1">${vialWeight}</p>
-          <p class="text-gray-500 text-sm mb-2">Inventory: ${inventory}</p>
-          <div class="flex-grow"></div>
-          <p class="text-2xl font-bold text-primary-blue-dark mb-4">${priceDisplay}</p>
-          ${buttonHtml}
+          <div class="flex flex-col w-full mt-auto">
+            <div class="flex justify-between items-start w-full text-gray-700 text-base mb-4">
+              <p>${vialWeight}</p>
+              <p>Inventory: ${inventory}</p>
+            </div>
+            ${buttonsHtml}
+          </div>
         `;
         productGrid.appendChild(productCard);
       });
@@ -689,10 +709,13 @@
         renderProducts(filtered);
       });
 
-      // Add to Cart
+      // Add to Cart and COA Button
       productGrid.addEventListener('click', (e) => {
-        if (e.target.classList.contains('addToCartBtn')) {
-          const productId = e.target.dataset.productId;
+        const target = e.target.closest('button');
+        if (!target) return;
+        
+        if (target.classList.contains('addToCartBtn')) {
+          const productId = target.dataset.productId;
           const product = productData[productId];
           if (product && (product.currentInventory || 0) > 0) {
             if (cart[productId]) {
@@ -706,6 +729,11 @@
             updateTotalCost();
             renderOrderSummary();
             totalCostButton.classList.add('is-visible');
+          }
+        } else if (target.classList.contains('coaBtn')) {
+          const coaUrl = target.dataset.coaUrl;
+          if (coaUrl) {
+            window.open(coaUrl, '_blank');
           }
         }
       });
