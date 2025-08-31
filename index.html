@@ -37,8 +37,6 @@
     #search-container.collapsed { max-height: 0; opacity: 0; overflow: hidden; margin-top: 0; }
     #search-container.expanded { max-height: 200px; opacity: 1; margin-top: 1rem; }
 
-    #account-menu.hidden { display: none; }
-
     #main-nav { transition: all .3s ease-in-out; }
     #main-nav.sticky-scrolled { border-radius: 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06); }
 
@@ -131,9 +129,6 @@
       transform: translateZ(0);
       will-change: transform;
     }
-    #mainContent {
-      z-index: 1;
-    }
 
     /* Updated Hero Section Styling */
     .hero-background {
@@ -154,6 +149,54 @@
     .glowing-border {
         box-shadow: 0 0 10px rgba(0, 128, 128, 0.4);
         transition: box-shadow 0.3s ease-in-out;
+    }
+    
+    /* FAQ Styles */
+    .faq-item {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1.5rem;
+        border: 1px solid #e0e0e0;
+    }
+
+    .faq-question {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+        transition: color 0.3s ease;
+    }
+
+    .faq-question:hover {
+        color: #666;
+    }
+
+    .faq-icon {
+        width: 24px;
+        height: 24px;
+        transition: transform 0.3s ease-in-out;
+        transform: rotate(0deg);
+        color: #666;
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+        color: #666;
+    }
+    
+    .faq-question.active .faq-icon {
+        transform: rotate(45deg);
     }
   </style>
 </head>
@@ -194,91 +237,117 @@
     </div>
   </div>
 
-  <!-- ======================== Main Content Section ======================== -->
-  <div id="mainContent" class="hidden flex-grow flex flex-col w-full h-full mx-auto px-4 transition-all z-10">
-    <div class="sticky top-0 z-40">
-      <!-- Navigation Bar -->
-      <nav id="main-nav" class="bg-white shadow-md p-4 w-full flex justify-between items-center h-16 text-primary relative z-40 rounded-xl mb-4">
-        <div class="flex-1 flex items-center">
-          <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/MWG_LOGO_3.PNG" alt="Company Logo" class="h-10 sm:h-12 transform scale-[2.0] origin-left">
-        </div>
-        <div class="flex-grow"></div>
-        <div class="flex items-center space-x-2 relative">
-          <button id="search-icon-button" class="flex items-center justify-center h-12 w-12 text-2xl text-primary-blue-dark hover:text-primary-blue-light rounded-full transition duration-300 focus:outline-none focus:ring-2 focus:ring-primary-blue-light" aria-label="Open search">
-            <i class="fa-solid fa-magnifying-glass"></i>
-          </button>
-          <button id="account-button" class="flex items-center space-x-2 px-4 py-2 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light text-sm shadow-md">
-            <span>Account</span>
-            <svg id="dropdown-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          <button id="cartBtn" class="relative text-gray-600 hover:text-primary-blue-dark transition-colors duration-300 ml-4 hidden" aria-label="Cart">
-            <i class="fas fa-shopping-cart text-2xl"></i>
-            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
-          </button>
-          <div id="account-menu" class="absolute top-full mt-2 w-48 rounded-lg shadow-lg bg-white border border-gray-200 py-1 right-0 z-50 hidden">
-            <button id="past-orders-button" class="w-full text-left px-4 py-2 text-sm text-primary hover:bg-gray-100">Past Orders</button>
+  <!-- ======================== Main Content Container ======================== -->
+  <div id="pageContainer" class="hidden flex-grow flex flex-col w-full min-h-screen">
+    <!-- Main Content Section -->
+    <div id="mainContent" class="flex-grow flex flex-col w-full px-4 transition-all z-10">
+      <div class="sticky top-0 z-40">
+        <!-- Navigation Bar -->
+        <nav id="main-nav" class="bg-white shadow-md p-4 w-full flex flex-col md:flex-row justify-between items-center h-auto md:h-16 text-primary relative z-40 rounded-xl mb-4">
+          <!-- Logo -->
+          <div class="flex items-center w-full md:w-auto mb-4 md:mb-0">
+            <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/MWG_LOGO_3.PNG" alt="Company Logo" class="h-10 sm:h-12 transform scale-150 origin-left">
           </div>
+          <!-- Search and Cart Container -->
+          <div class="flex items-center space-x-2 relative w-full md:w-auto">
+            <!-- Search Bar -->
+            <div id="search-container" class="flex-grow flex justify-center w-full md:w-auto">
+              <input id="product-search" type="text" placeholder="Search products..." class="w-full md:w-64 px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all" aria-label="Product search">
+            </div>
+          
+          </div>
+        </nav>
+      </div>
+      
+      <!-- Hero Section -->
+      <section class="hero-background flex flex-col md:flex-row items-center justify-start min-h-[60vh] md:min-h-[80vh] px-4 py-16 sm:px-8 text-white rounded-xl overflow-hidden mb-4 relative">
+        <!-- Background Section -->
+        <div class="spline-container opacity-80">
+          <iframe
+            src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            allowfullscreen
+            loading="lazy"
+            style="pointer-events:none"
+          ></iframe>
         </div>
-      </nav>
-      <!-- Search Bar -->
-      <div id="search-container" class="flex justify-center transition-all duration-300 ease-in-out collapsed">
-        <input id="product-search" type="text" placeholder="Search products..." class="w-full px-6 py-4 rounded-full border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all" aria-label="Product search">
-      </div>
-    </div>
-    
-    <!-- Hero Section -->
-    <section class="hero-background flex flex-col md:flex-row items-center justify-start min-h-[60vh] md:min-h-[80vh] px-4 py-16 sm:px-8 text-white rounded-xl overflow-hidden mb-4 relative">
-      <!-- Background Section -->
-      <div class="spline-container opacity-80">
-        <iframe
-          src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
-          allow="autoplay; fullscreen; xr-spatial-tracking"
-          allowfullscreen
-          loading="lazy"
-          style="pointer-events:none"
-        ></iframe>
-      </div>
-      <!-- Content container -->
-      <div class="relative max-w-2xl z-20 mx-auto md:mx-0 text-left md:text-left hero-text">
-          <!-- Headline with responsive text size -->
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4">
-              <span class="text-base sm:text-xl md:text-2xl font-bold block mb-1 text-primary-blue-dark">MIDWAY GRAY</span>
-          <!--   Accessible Peptides. <br/>
-            Unmatched Value. -->
-            The Balanced Source <br/>for Peptides
-          </h1>
-          <!-- Paragraph copy -->
-          <p class="text-base sm:text-lg font-normal leading-relaxed mb-8">
-    <!--           We streamline sourcing and cut unnecessary markups, making high-quality peptides available at the lowest possible cost. -->
-           <!--  As a middle gray distributor, we connect you with the quality you need at prices that make sense. -->
-            In the middle gray space, we find the balance between access, quality, and price.
-          </p>
-          <!-- Call-to-action button -->
-          <button id="shopAllPeptidesBtn" class="bg-primary-blue text-white font-semibold py-3 px-8 rounded-full transition-transform transform hover:scale-105 hover:bg-primary-blue-dark focus:outline-none focus:ring-2 focus:ring-primary-blue-light focus:ring-opacity-50 shadow-lg">
-              SHOP ALL PEPTIDES
-          </button>
-      </div>
-      <!-- Image on the bottom right of the hero section -->
-      <div class="relative z-10 mt-8 md:mt-0 w-full max-w-lg md:w-1/2 md:max-w-none md:absolute md:bottom-0 md:right-0">
-        <!-- Desktop Image -->
-        <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/hero_image.PNG" alt="Midway Grays Research Image" class="w-full h-auto object-contain hidden md:block">
-        <!-- Mobile Image -->
-        <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/mobile_hero.PNG" alt="Midway Grays Research Image Mobile" class="w-full h-auto object-contain block md:hidden">
-      </div>
-    </section>
+        <!-- Content container -->
+        <div class="relative max-w-2xl z-20 mx-auto md:mx-0 text-left md:text-left hero-text">
+            <!-- Headline with responsive text size -->
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4">
+                <span class="text-base sm:text-xl md:text-2xl font-bold block mb-1 text-primary-blue-dark">MIDWAY GRAY</span>
+                The Balanced Source <br/>for Peptides
+            </h1>
+            <!-- Paragraph copy -->
+            <p class="text-base sm:text-lg font-normal leading-relaxed mb-8">
+              In the middle gray space, we find the balance between access, quality, and price.
+            </p>
+            <!-- Call-to-action button -->
+            <button id="shopAllPeptidesBtn" class="bg-primary-blue text-white font-semibold py-3 px-8 rounded-full transition-transform transform hover:scale-105 hover:bg-primary-blue-dark focus:outline-none focus:ring-2 focus:ring-primary-blue-light focus:ring-opacity-50 shadow-lg">
+                SHOP ALL PEPTIDES
+            </button>
+        </div>
+        <!-- Image on the bottom right of the hero section -->
+        <div class="relative z-10 mt-8 md:mt-0 w-full max-w-lg md:w-1/2 md:max-w-none md:absolute md:bottom-0 md:right-0">
+          <!-- Desktop Image -->
+          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/hero_image.PNG" alt="Midway Grays Research Image" class="w-full h-auto object-contain hidden md:block">
+          <!-- Mobile Image -->
+          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/mobile_hero.PNG" alt="Midway Grays Research Image Mobile" class="w-full h-auto object-contain block md:hidden">
+        </div>
+      </section>
 
-    <!-- Product Grid -->
-    <div id="peptidesSection" class="mt-8 bg-white p-6 rounded-xl shadow-lg z-10">
-      <h2 class="text-3xl font-extrabold text-primary-blue-dark mb-6 text-left">PEPTIDES</h2>
-      <main id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 flex-grow pb-8"></main>
+      <!-- Product Grid -->
+      <div id="peptidesSection" class="mt-8 p-6 z-10">
+        <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">PEPTIDES</h2>
+        <main id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 flex-grow pb-8"></main>
+      </div>
+      
+      <!-- FAQ Section -->
+      <div class="w-full mx-auto mt-8 px-4 sm:px-8">
+          <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">FAQ</h2>
+          <div class="faq-item">
+              <div class="faq-question">
+                  <span>Do You Do Testing?</span>
+                  <span class="faq-icon">+</span>
+              </div>
+              <div class="faq-answer">
+                  <p>At Midway Grays, our goal is to keep prices fair without cutting corners on quality. While we don’t run in-house testing, we rely on manufacturer results and Certificates of Analysis (COAs) verified through Janoshik, one of the most trusted names in the industry.</p>
+                  <p>We only work with vendors who have years of proven consistency and whose products have been spot-checked by independent labs. Whenever third-party blind testing is available, we use it to add another layer of reassurance for our customers.</p>
+                  <p>Think of us as the “middle man” who filters for reliability—making sure you get trusted products without unnecessary markups. If the market shows a strong demand for more frequent testing, even at higher prices, we’re open to evolving. For now, our model strikes the best balance of quality, transparency, and affordability.</p>
+              </div>
+          </div>
+          <div class="faq-item">
+              <div class="faq-question">
+                  <span>Why Are Your Prices So Low?</span>
+                  <span class="faq-icon">+</span>
+              </div>
+              <div class="faq-answer">
+                  <p>Simple—I keep my costs down and don’t mark things up just to pad margins. It’s just me running Midway Grays, no big overhead or fancy marketing. I’d rather keep it fair and make sure you get solid products at an honest price.</p>
+              </div>
+          </div>
+      </div>
+      
+      <!-- Fallback Message for Errors or No Products -->
+      <div id="fallbackMessage" class="hidden text-center p-8 z-10">
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Site is broken.</h3>
+        <p class="text-gray-600">Please come back later.</p>
+      </div>
     </div>
-    <!-- Fallback Message for Errors or No Products -->
-    <div id="fallbackMessage" class="hidden text-center p-8 z-10">
-      <h3 class="text-2xl font-bold text-gray-800 mb-2">Site is broken.</h3>
-      <p class="text-gray-600">Please come back later.</p>
-    </div>
+
+    <!-- Awesome Gradient Footer -->
+    <footer class="bg-gradient-to-r from-primary-blue to-dark-teal text-white mt-auto p-10 rounded-t-xl w-full">
+      <div class="container mx-auto text-center">
+        <p class="text-lg font-semibold mb-4">© 2024 Midway Grays</p>
+        <div class="flex justify-center space-x-6">
+            <a href="#" class="hover:text-gray-200 transition-colors duration-300">Privacy Policy</a>
+            <a href="#" class="hover:text-gray-200 transition-colors duration-300">Terms of Service</a>
+            <a href="#" class="hover:text-gray-200 transition-colors duration-300">Sitemap</a>
+        </div>
+        <p class="mt-4 text-sm text-gray-200">
+            Quality and transparency.
+        </p>
+      </div>
+    </footer>
   </div>
 
   <!-- ======================== Cart and Modals Section ======================== -->
@@ -413,31 +482,31 @@
                 productData = products;
                 renderProducts(productData);
                 ageGate.classList.add('hidden');
-                mainContent.classList.remove('hidden');
+                pageContainer.classList.remove('hidden');
               } else {
                 productGrid.innerHTML = '';
                 fallbackMessage.classList.remove('hidden');
                 ageGate.classList.add('hidden');
-                mainContent.classList.remove('hidden');
+                pageContainer.classList.remove('hidden');
               }
             }, (error) => {
               fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="text-2xl font-bold text-gray-800 mb-2">Connection Error!</h3><p class="text-gray-600">Could not load products. (Error: ${error.message})</p></div>`;
               fallbackMessage.classList.remove('hidden');
               ageGate.classList.add('hidden');
-              mainContent.classList.remove('hidden');
+              pageContainer.classList.remove('hidden');
             });
           } else {
             fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="2xl font-bold text-gray-800 mb-2">Authentication Failed!</h3><p class="text-gray-600">Could not authenticate user. Check your Firebase Authentication setup.</p></div>`;
             fallbackMessage.classList.remove('hidden');
             ageGate.classList.add('hidden');
-            mainContent.classList.remove('hidden');
+            pageContainer.classList.remove('hidden');
           }
         });
       } catch (error) {
         fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="text-2xl font-bold text-gray-800 mb-2">Initialization Error!</h3><p class="text-gray-600">Failed to initialize Firebase. (Error: ${error.message})</p></div>`;
         fallbackMessage.classList.remove('hidden');
         ageGate.classList.add('hidden');
-        mainContent.classList.remove('hidden');
+        pageContainer.classList.remove('hidden');
       }
     }
 
@@ -448,14 +517,11 @@
     const yesBtn = document.getElementById('yesBtn');
     const noBtn = document.getElementById('noBtn');
     const rejectionMessage = document.getElementById('rejectionMessage');
-    const mainContent = document.getElementById('mainContent');
+    const pageContainer = document.getElementById('pageContainer');
     const productGrid = document.getElementById('productGrid');
     const searchIconButton = document.getElementById('search-icon-button');
     const searchContainer = document.getElementById('search-container');
     const productSearchInput = document.getElementById('product-search');
-    const accountButton = document.getElementById('account-button');
-    const accountMenu = document.getElementById('account-menu');
-    const dropdownArrow = document.getElementById('dropdown-arrow');
     const mainNav = document.getElementById('main-nav');
     const totalCostButton = document.getElementById('total-cost-button');
     const floatingTotalCostElement = document.getElementById('floating-total-cost');
@@ -675,25 +741,11 @@
       });
       if (sessionStorage.getItem('isAdult') === 'true') {
         ageGate.classList.add('hidden');
-        mainContent.classList.remove('hidden');
+        pageContainer.classList.remove('hidden');
         initFirebaseAndListeners();
       }
 
       // Navigation
-      searchIconButton.addEventListener('click', () => {
-        searchContainer.classList.toggle('collapsed');
-        searchContainer.classList.toggle('expanded');
-      });
-      accountButton.addEventListener('click', () => {
-        accountMenu.classList.toggle('hidden');
-        dropdownArrow.classList.toggle('rotate-180');
-      });
-      window.addEventListener('click', (event) => {
-        if (!accountButton.contains(event.target) && !accountMenu.contains(event.target)) {
-          accountMenu.classList.add('hidden');
-          dropdownArrow.classList.remove('rotate-180');
-        }
-      });
       window.addEventListener('scroll', () => {
         if (window.scrollY > 0) mainNav.classList.add('sticky-scrolled');
         else mainNav.classList.remove('sticky-scrolled');
@@ -822,5 +874,39 @@
       checkFormValidity();
     });
   </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            const answer = item.querySelector('.faq-answer');
+
+            question.addEventListener('click', () => {
+                const isActive = question.classList.contains('active');
+
+                // Close all other FAQ items
+                faqItems.forEach(otherItem => {
+                    const otherQuestion = otherItem.querySelector('.faq-question');
+                    const otherAnswer = otherItem.querySelector('.faq-answer');
+                    otherQuestion.classList.remove('active');
+                    otherAnswer.style.maxHeight = '0';
+                    otherAnswer.style.paddingTop = '0';
+                    otherAnswer.style.paddingBottom = '0';
+                });
+
+                // If the clicked item was not active, open it
+                if (!isActive) {
+                    question.classList.add('active');
+                    answer.style.maxHeight = '99999px'; // Use a large value for fluid height
+                    answer.style.paddingTop = '1.5rem';
+                    answer.style.paddingBottom = '1.5rem';
+                }
+            });
+        });
+    });
+  </script>
+
 </body>
 </html>
