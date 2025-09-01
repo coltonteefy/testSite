@@ -213,7 +213,7 @@
     }
   </style>
 </head>
-<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center relative">
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen relative">
 
   <!-- ======================== Age Gate Section ======================== -->
   <div id="ageGate" class="fixed inset-0 z-50 bg-gray-900 bg-opacity-80 flex items-center justify-center p-4 transition-opacity duration-300 ease-in-out">
@@ -685,14 +685,14 @@
       }
       Object.keys(productsToRender).forEach(key => {
         const product = productsToRender[key];
-        const isOutOfStock = (product.currentInventory || 0) <= 0;
+        const inventory = product.currentInventory;
+        const isOutOfStock = (inventory || 0) <= 0;
         const productCard = document.createElement('div');
         productCard.className = `bg-white rounded-xl glowing-border overflow-hidden flex flex-col justify-end p-4 transition-transform duration-300 relative ${isOutOfStock ? 'opacity-70' : ''}`;
         const vialWeight = product.totalVialWeight ? `${product.totalVialWeight}mg` : 'N/A';
-        const inventory = (product.currentInventory !== undefined) ? product.currentInventory : 'N/A';
         const priceValue = (product.sellPricePerVial !== undefined) ? product.sellPricePerVial : product.price;
         const priceDisplay = (typeof priceValue === 'number') ? `$${priceValue.toFixed(2)}` : 'Price N/A';
-        
+
         const coaButtonDisabled = !product.coa;
         const coaButtonClasses = coaButtonDisabled 
           ? 'bg-transparent border-2 border-gray-400 text-gray-400 cursor-not-allowed'
@@ -710,6 +710,24 @@
             </div>
           `;
         }
+
+        let inventoryBadgeHtml = '';
+        if (inventory > 0) {
+          let badgeClasses = 'bg-green-500';
+          let dotClasses = 'bg-green-500';
+          let textClasses = 'text-green-500';
+          if (inventory < 5) {
+            badgeClasses = 'bg-yellow-500';
+            dotClasses = 'bg-yellow-500';
+            textClasses = 'text-yellow-500';
+          }
+          inventoryBadgeHtml = `
+            <div class="flex items-center ${badgeClasses} bg-opacity-10 ${textClasses} py-1 px-2 rounded-full text-xs font-semibold ml-auto">
+              <span class="w-2 h-2 ${dotClasses} rounded-full animate-pulse mr-2"></span>
+              Inventory: ${inventory}
+            </div>
+          `;
+        }
         
         const outOfStockBadge = isOutOfStock ? `
           <div class="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center pointer-events-none">
@@ -724,15 +742,15 @@
               ${outOfStockBadge}
             </div>
             <div class="flex flex-col w-full mt-4">
+                <div class="flex items-center justify-between space-x-2 mb-2">
+                    <div class="inline-block bg-primary-blue-light bg-opacity-10 text-primary-blue font-semibold w-fit rounded-full px-3 py-1 text-xs">${vialWeight}</div>
+                    ${inventoryBadgeHtml}
+                </div>
               <h3 class="text-xl font-bold text-gray-800">${product.name || key}</h3>
               <p class="text-lg font-bold text-primary-blue-dark mb-2">${priceDisplay}</p>
             </div>
           </div>
           <div class="flex flex-col w-full mt-auto">
-            <div class="flex justify-between items-start w-full text-gray-700 text-base mb-4">
-              <p>${vialWeight}</p>
-              <p>Inventory: ${inventory}</p>
-            </div>
             ${buttonsHtml}
           </div>
         `;
