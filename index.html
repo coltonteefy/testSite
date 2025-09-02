@@ -383,8 +383,14 @@
       <p class="text-center text-gray-500 italic">Your cart is empty.</p>
     </div>
     <div class="mt-auto pt-6 border-t border-gray-200">
+      <div class="flex justify-between items-center text-lg text-primary mb-2">
+        <span>Subtotal:</span><span id="order-subtotal">$0.00</span>
+      </div>
+      <div class="flex justify-between items-center text-lg text-primary mb-2">
+        <span>Shipping:</span><span id="order-shipping">$0.00</span>
+      </div>
       <div class="flex justify-between items-center text-xl font-bold text-primary mb-4">
-        <span>Total:</span><span id="order-subtotal">$0.00</span>
+        <span>Total:</span><span id="order-total">$0.00</span>
       </div>
       <!-- Order Form -->
       <form id="order-form">
@@ -543,6 +549,8 @@
     const cartBackdrop = document.getElementById('cart-backdrop');
     const orderSummaryList = document.getElementById('order-summary-list');
     const orderSubtotalElement = document.getElementById('order-subtotal');
+    const orderShippingElement = document.getElementById('order-shipping');
+    const orderTotalElement = document.getElementById('order-total');
     const orderForm = document.getElementById('order-form');
     const fullNameInput = document.getElementById('full-name-input');
     const emailInput = document.getElementById('email-input');
@@ -565,10 +573,12 @@
 
     // ================== Cart State Management ==================
     let cart = {};
+    const shippingCost = 10.00; // Flat-rate shipping cost
 
     function updateTotalCost() {
-      const totalCost = Object.values(cart).reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      floatingTotalCostElement.textContent = `$${totalCost.toFixed(2)}`;
+      const subtotal = Object.values(cart).reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const total = subtotal + shippingCost;
+      floatingTotalCostElement.textContent = `$${total.toFixed(2)}`;
       if (Object.keys(cart).length > 0) totalCostButton.classList.add('is-visible');
       else totalCostButton.classList.remove('is-visible');
     }
@@ -578,6 +588,8 @@
       if (Object.keys(cart).length === 0) {
         orderSummaryList.innerHTML = '<p class="text-center text-gray-500 italic">Your cart is empty.</p>';
         orderSubtotalElement.textContent = '$0.00';
+        orderShippingElement.textContent = '$0.00';
+        orderTotalElement.textContent = '$0.00';
         checkFormValidity();
         return;
       }
@@ -613,7 +625,10 @@
         `;
         orderSummaryList.appendChild(itemElement);
       });
+      const total = subtotal + shippingCost;
       orderSubtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+      orderShippingElement.textContent = `$${shippingCost.toFixed(2)}`;
+      orderTotalElement.textContent = `$${total.toFixed(2)}`;
       checkFormValidity();
     }
 
@@ -652,28 +667,59 @@
       }
     }
 
-    async function submitOrder(orderData) {
-      buttonText.classList.add('hidden');
-      buttonLoader.classList.remove('hidden');
-      submitButton.disabled = true;
-      confirmationMessage.textContent = '';
-      confirmationMessage.classList.add('hidden');
+    // async function submitOrder(orderData) {
+    //   buttonText.classList.add('hidden');
+    //   buttonLoader.classList.remove('hidden');
+    //   submitButton.disabled = true;
+    //   confirmationMessage.textContent = '';
+    //   confirmationMessage.classList.add('hidden');
 
-      try {
-        const result = await submitSecureOrder(orderData);
-        modalOrderId.textContent = result.data.orderId;
-        confirmationModal.classList.remove('hidden');
-        orderSummaryDrawer.classList.remove('is-open');
-        cartBackdrop.classList.remove('is-open');
-      } catch (error) {
-        confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
-        confirmationMessage.classList.remove('hidden');
-      } finally {
-        buttonText.classList.remove('hidden');
-        buttonLoader.classList.add('hidden');
-        submitButton.disabled = false;
-      }
-    }
+    //   try {
+    //     const result = await submitSecureOrder(orderData);
+    //     modalOrderId.textContent = result.data.orderId;
+    //     confirmationModal.classList.remove('hidden');
+    //     orderSummaryDrawer.classList.remove('is-open');
+    //     cartBackdrop.classList.remove('is-open');
+    //   } catch (error) {
+    //     confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
+    //     confirmationMessage.classList.remove('hidden');
+    //   } finally {
+    //     buttonText.classList.remove('hidden');
+    //     buttonLoader.classList.add('hidden');
+    //     submitButton.disabled = false;
+    //   }
+    // }
+
+    async function submitOrder(orderData) {
+  buttonText.classList.add('hidden');
+  buttonLoader.classList.remove('hidden');
+  submitButton.disabled = true;
+  confirmationMessage.textContent = '';
+  confirmationMessage.classList.add('hidden');
+
+  try {
+    const result = await submitSecureOrder(orderData);
+    const { orderId, subtotal, shippingCost, total } = result.data;
+
+    // reflect SERVER totals (source of truth)
+    orderSubtotalElement.textContent = `$${Number(subtotal).toFixed(2)}`;
+    orderShippingElement.textContent = `$${Number(shippingCost).toFixed(2)}`;
+    orderTotalElement.textContent = `$${Number(total).toFixed(2)}`;
+
+    modalOrderId.textContent = orderId;
+    confirmationModal.classList.remove('hidden');
+    orderSummaryDrawer.classList.remove('is-open');
+    cartBackdrop.classList.remove('is-open');
+  } catch (error) {
+    confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
+    confirmationMessage.classList.remove('hidden');
+  } finally {
+    buttonText.classList.remove('hidden');
+    buttonLoader.classList.add('hidden');
+    submitButton.disabled = false;
+  }
+}
+
 
     // ================== Product Rendering and Search ==================
     const renderProducts = (productsToRender) => {
