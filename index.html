@@ -382,7 +382,26 @@
     <div id="order-summary-list" class="space-y-4">
       <p class="text-center text-gray-500 italic">Your cart is empty.</p>
     </div>
-    <div class="mt-auto pt-6 border-t border-gray-200">
+
+    <!-- PROMO CODE UI (added) -->
+    <div class="mt-4">
+      <label for="promo-code-input" class="block text-gray-500 mb-2">Promo Code:</label>
+      <div class="flex gap-2">
+        <input id="promo-code-input" type="text"
+              class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
+        <button id="apply-promo-button" type="button"
+                class="px-4 py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors">
+          Apply
+        </button>
+      </div>
+      <p id="promo-feedback" class="mt-2 text-sm hidden"></p>
+      <div id="applied-promo-pill" class="hidden mt-3 inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm font-semibold">
+        <span id="applied-promo-text">FREESHIP applied</span>
+        <button id="remove-promo-button" type="button" class="ml-2 text-green-600 hover:text-green-900">×</button>
+      </div>
+    </div>
+
+    <div class="mt-6 pt-6 border-t border-gray-200">
       <div class="flex justify-between items-center text-lg text-primary mb-2">
         <span>Subtotal:</span><span id="order-subtotal">$0.00</span>
       </div>
@@ -493,7 +512,7 @@
     // Firebase v12 modular imports
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, getDocs, query, limit } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
 
     // ================== Firebase Configuration and Initialization ==================
@@ -508,7 +527,7 @@
     };
 
     let app, db, auth, functions;
-    let submitSecureOrder;
+    let submitSecureOrder, validatePromoCode;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     const PRODUCTS_COLLECTION_PATH = 'inventory';
     const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
@@ -521,6 +540,7 @@
         db = getFirestore(app);
         functions = getFunctions(app, 'us-central1');
         submitSecureOrder = httpsCallable(functions, 'submitSecureOrder');
+        validatePromoCode = httpsCallable(functions, 'validatePromoCode'); // NEW
 
         try { await signInAnonymously(auth); } catch (e) { }
 
@@ -571,14 +591,12 @@
     const rejectionMessage = document.getElementById('rejectionMessage');
     const pageContainer = document.getElementById('pageContainer');
     const productGrid = document.getElementById('productGrid');
-    const searchIconButton = document.getElementById('search-icon-button');
     const searchContainer = document.getElementById('search-container');
     const productSearchInput = document.getElementById('product-search');
     const mainNav = document.getElementById('main-nav');
     const totalCostButton = document.getElementById('total-cost-button');
     const floatingTotalCostElement = document.getElementById('floating-total-cost');
     const orderSummaryDrawer = document.getElementById('order-summary-modal');
-    const closeOrderSummaryButton = document.getElementById('close-order-summary');
     const cartBackdrop = document.getElementById('cart-backdrop');
     const orderSummaryList = document.getElementById('order-summary-list');
     const orderSubtotalElement = document.getElementById('order-subtotal');
@@ -604,13 +622,28 @@
     const shopAllPeptidesBtn = document.getElementById('shopAllPeptidesBtn');
     const peptidesSection = document.getElementById('peptidesSection');
 
+    // Promo DOM
+    const promoCodeInput = document.getElementById('promo-code-input');
+    const applyPromoButton = document.getElementById('apply-promo-button');
+    const promoFeedback = document.getElementById('promo-feedback');
+    const appliedPromoPill = document.getElementById('applied-promo-pill');
+    const appliedPromoText = document.getElementById('applied-promo-text');
+    const removePromoButton = document.getElementById('remove-promo-button');
+
     // ================== Cart State Management ==================
     let cart = {};
-    const shippingCost = 10.00; // Flat-rate shipping cost
+    const baseShippingCost = 10.00; // Flat-rate base shipping cost
+    let appliedPromo = null;        // { code, type, value?, label? }
+
+    function currentShippingCost() {
+      if (appliedPromo && appliedPromo.type === 'free_shipping') return 0;
+      return baseShippingCost;
+    }
 
     function updateTotalCost() {
       const subtotal = Object.values(cart).reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const total = subtotal + shippingCost;
+      const shipping = currentShippingCost();
+      const total = subtotal + shipping;
       floatingTotalCostElement.textContent = `$${total.toFixed(2)}`;
       if (Object.keys(cart).length > 0) totalCostButton.classList.add('is-visible');
       else totalCostButton.classList.remove('is-visible');
@@ -621,7 +654,7 @@
       if (Object.keys(cart).length === 0) {
         orderSummaryList.innerHTML = '<p class="text-center text-gray-500 italic">Your cart is empty.</p>';
         orderSubtotalElement.textContent = '$0.00';
-        orderShippingElement.textContent = '$0.00';
+        orderShippingElement.textContent = (appliedPromo && appliedPromo.type === 'free_shipping') ? 'FREE' : '$0.00';
         orderTotalElement.textContent = '$0.00';
         checkFormValidity();
         return;
@@ -658,101 +691,91 @@
         `;
         orderSummaryList.appendChild(itemElement);
       });
-      const total = subtotal + shippingCost;
+      const shipping = currentShippingCost();
+      const total = subtotal + shipping;
       orderSubtotalElement.textContent = `$${subtotal.toFixed(2)}`;
-      orderShippingElement.textContent = `$${shippingCost.toFixed(2)}`;
+      orderShippingElement.textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
       orderTotalElement.textContent = `$${total.toFixed(2)}`;
       checkFormValidity();
     }
 
     function resetAppState() {
       cart = {};
+      appliedPromo = null;
       updateTotalCost();
       renderOrderSummary();
       orderForm.reset();
       confirmationModal.classList.add('hidden');
       emailError.classList.add('hidden');
+      appliedPromoPill.classList.add('hidden');
+      promoFeedback.classList.add('hidden');
+      promoFeedback.textContent = '';
+      promoCodeInput.value = '';
     }
 
     // ================== Form Validation and Submission ==================
     function checkFormValidity() {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const isEmailValid = emailRegex.test(emailInput.value.trim());
-      if (emailInput.value.trim() !== '' && !isEmailValid) {
-        emailError.classList.remove('hidden');
-      } else {
-        emailError.classList.add('hidden');
-      }
-      const isFormFilledAndValid = fullNameInput.value.trim() !== '' &&
-                           isEmailValid &&
-                           phoneInput.value.trim() !== '' &&
-                           shippingAddressInput.value.trim() !== '' &&
-                           cityInput.value.trim() !== '' &&
-                           stateInput.value.trim() !== '' &&
-                           zipInput.value.trim() !== '';
-      const isCartNotEmpty = Object.keys(cart).length > 0;
-      if (isFormFilledAndValid && isCartNotEmpty) {
-        submitButton.removeAttribute('disabled');
-        submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        submitButton.setAttribute('disabled', 'disabled');
-        submitButton.classList.add('opacity-50', 'cursor-not-allowed');
-      }
-    }
+  const value = emailInput.value.trim();
 
-    // async function submitOrder(orderData) {
-    //   buttonText.classList.add('hidden');
-    //   buttonLoader.classList.remove('hidden');
-    //   submitButton.disabled = true;
-    //   confirmationMessage.textContent = '';
-    //   confirmationMessage.classList.add('hidden');
+  // Use the browser's built-in email validation (type="email")
+  const isEmailValid = value === '' ? false : emailInput.checkValidity();
 
-    //   try {
-    //     const result = await submitSecureOrder(orderData);
-    //     modalOrderId.textContent = result.data.orderId;
-    //     confirmationModal.classList.remove('hidden');
-    //     orderSummaryDrawer.classList.remove('is-open');
-    //     cartBackdrop.classList.remove('is-open');
-    //   } catch (error) {
-    //     confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
-    //     confirmationMessage.classList.remove('hidden');
-    //   } finally {
-    //     buttonText.classList.remove('hidden');
-    //     buttonLoader.classList.add('hidden');
-    //     submitButton.disabled = false;
-    //   }
-    // }
+  // Toggle helper text
+  if (value !== '' && !isEmailValid) {
+    emailError.classList.remove('hidden');
+  } else {
+    emailError.classList.add('hidden');
+  }
 
-    async function submitOrder(orderData) {
-  buttonText.classList.add('hidden');
-  buttonLoader.classList.remove('hidden');
-  submitButton.disabled = true;
-  confirmationMessage.textContent = '';
-  confirmationMessage.classList.add('hidden');
+  const isFormFilledAndValid =
+    fullNameInput.value.trim() !== '' &&
+    isEmailValid &&
+    phoneInput.value.trim() !== '' &&
+    shippingAddressInput.value.trim() !== '' &&
+    cityInput.value.trim() !== '' &&
+    stateInput.value.trim() !== '' &&
+    zipInput.value.trim() !== '';
 
-  try {
-    const result = await submitSecureOrder(orderData);
-    const { orderId, subtotal, shippingCost, total } = result.data;
-
-    // reflect SERVER totals (source of truth)
-    orderSubtotalElement.textContent = `$${Number(subtotal).toFixed(2)}`;
-    orderShippingElement.textContent = `$${Number(shippingCost).toFixed(2)}`;
-    orderTotalElement.textContent = `$${Number(total).toFixed(2)}`;
-
-    modalOrderId.textContent = orderId;
-    confirmationModal.classList.remove('hidden');
-    orderSummaryDrawer.classList.remove('is-open');
-    cartBackdrop.classList.remove('is-open');
-  } catch (error) {
-    confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
-    confirmationMessage.classList.remove('hidden');
-  } finally {
-    buttonText.classList.remove('hidden');
-    buttonLoader.classList.add('hidden');
-    submitButton.disabled = false;
+  const isCartNotEmpty = Object.keys(cart).length > 0;
+  if (isFormFilledAndValid && isCartNotEmpty) {
+    submitButton.removeAttribute('disabled');
+    submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+  } else {
+    submitButton.setAttribute('disabled', 'disabled');
+    submitButton.classList.add('opacity-50', 'cursor-not-allowed');
   }
 }
 
+
+    async function submitOrder(orderData) {
+      buttonText.classList.add('hidden');
+      buttonLoader.classList.remove('hidden');
+      submitButton.disabled = true;
+      confirmationMessage.textContent = '';
+      confirmationMessage.classList.add('hidden');
+
+      try {
+        const result = await submitSecureOrder(orderData);
+        const { orderId, subtotal, shippingCost, total } = result.data;
+
+        // reflect SERVER totals (source of truth)
+        orderSubtotalElement.textContent = `$${Number(subtotal).toFixed(2)}`;
+        orderShippingElement.textContent = Number(shippingCost) === 0 ? 'FREE' : `$${Number(shippingCost).toFixed(2)}`;
+        orderTotalElement.textContent = `$${Number(total).toFixed(2)}`;
+
+        modalOrderId.textContent = orderId;
+        confirmationModal.classList.remove('hidden');
+        orderSummaryDrawer.classList.remove('is-open');
+        cartBackdrop.classList.remove('is-open');
+      } catch (error) {
+        confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
+        confirmationMessage.classList.remove('hidden');
+      } finally {
+        buttonText.classList.remove('hidden');
+        buttonLoader.classList.add('hidden');
+        submitButton.disabled = false;
+      }
+    }
 
     // ================== Product Rendering and Search ==================
     const renderProducts = (productsToRender) => {
@@ -941,6 +964,53 @@
         checkFormValidity();
       });
 
+      // Promo: apply/remove
+      applyPromoButton.addEventListener('click', async () => {
+        const code = (promoCodeInput.value || '').trim();
+        if (!code) return;
+
+        const emailVal = (emailInput.value || '').trim();
+
+        applyPromoButton.disabled = true;
+        applyPromoButton.textContent = 'Applying...';
+        promoFeedback.classList.add('hidden');
+        promoFeedback.textContent = '';
+
+        try {
+          const resp = await validatePromoCode({ code, email: emailVal });
+          const promo = resp.data; // { code, type, label, value? }
+          appliedPromo = promo;
+
+          appliedPromoText.textContent = promo.label || `${promo.code} applied`;
+          appliedPromoPill.classList.remove('hidden');
+
+          promoFeedback.textContent = 'Promo applied!';
+          promoFeedback.className = 'mt-2 text-sm text-green-700';
+
+          // Recompute totals
+          renderOrderSummary();
+          updateTotalCost();
+        } catch (err) {
+          appliedPromo = null;
+          appliedPromoPill.classList.add('hidden');
+          promoFeedback.textContent = err.message || 'Invalid or expired code.';
+          promoFeedback.className = 'mt-2 text-sm text-red-600';
+        } finally {
+          promoFeedback.classList.remove('hidden');
+          applyPromoButton.disabled = false;
+          applyPromoButton.textContent = 'Apply';
+        }
+      });
+
+      removePromoButton.addEventListener('click', () => {
+        appliedPromo = null;
+        appliedPromoPill.classList.add('hidden');
+        promoFeedback.classList.add('hidden');
+        promoFeedback.textContent = '';
+        renderOrderSummary();
+        updateTotalCost();
+      });
+
       // Order Form Submission
       orderForm.addEventListener('submit', (event) => {
         event.preventDefault();
@@ -956,10 +1026,12 @@
           phone: phoneInput.value.trim(),
           shippingAddress: `${shippingAddressInput.value.trim()}, ${cityInput.value.trim()}, ${stateInput.value.trim()} ${zipInput.value.trim()}`,
         };
-        submitOrder({ items: itemsForCloudFunction, contactInfo });
+        const promoCode = appliedPromo?.code || null;
+        submitOrder({ items: itemsForCloudFunction, contactInfo, promoCode });
       });
 
       // Confirmation Modal
+      const modalCloseButton = document.getElementById('modal-close-button');
       modalCloseButton.addEventListener('click', () => {
         resetAppState();
       });
