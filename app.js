@@ -132,6 +132,7 @@
     const cartQrImg = document.getElementById('cart-qr-img');
     const cartQrLink = document.getElementById('cart-qr-link');
     const cartQrCaption = document.getElementById('cart-qr-caption');
+    const openVenmoButton = document.getElementById('open-venmo-button');
 
     // Payment method DOM
     const paymentMethodsWrap = document.getElementById('payment-methods');
@@ -232,6 +233,7 @@
 
       cartQrImg.src = qrUrl;
       cartQrLink.href = venmoUrl;
+      if (openVenmoButton) openVenmoButton.href = venmoUrl;
       cartQrCaption.textContent = `${note} — $${amount}`;
     }
     // ---- /Venmo helpers ----
