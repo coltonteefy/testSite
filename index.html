@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Midway Grays</title>
 
   <!-- External Libraries and Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PayPal SDK -->
+
+  <!-- SANDBOX -->
+  <!-- <script src="https://www.paypal.com/sdk/js?client-id=AXKo6j7RoO-XIhOjFDqc5A4EzVs-18zLeBFLzM90iEqOYAUyllwd0z-y4xocF3WqkY_0OLgRnxSPKerU&currency=USD"></script>  -->
+
+  <!-- LIVE -->
+  <script
+    src="https://www.paypal.com/sdk/js?client-id=AZq2MCoJIYbYTEL7m_EV-F404gtinWhITHSOgUuqUSGLDpQOvublBY9jiHP49c_X46SDESPiiO8zf_CM&currency=USD"></script>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
@@ -29,85 +39,29 @@
   </script>
 
   <!-- Custom CSS Styles -->
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f7fafc; }
-    .scroll-hidden::-webkit-scrollbar { display: none; }
-    .scroll-hidden { -ms-overflow-style: none; scrollbar-width: none; }
-
-    #main-nav { transition: all .3s ease-in-out; }
-    #main-nav.sticky-scrolled { border-radius: 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06); }
-
-    #total-cost-button {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      transition: transform .5s cubic-bezier(0.68,-0.55,0.27,1.55);
-      transform: translateY(100%);
-    }
-    #total-cost-button.is-visible { transform: translateY(0); }
-
-    #order-summary-modal {
-      position: fixed; top: 0; right: 0; width: 100%; height: 100%;
-      max-width: 420px; background-color: #fff; box-shadow: -10px 0 20px rgba(0,0,0,.2);
-      z-index: 50; transition: transform .5s cubic-bezier(0.25,0.46,0.45,0.94);
-      transform: translateX(100%); display: flex; flex-direction: column;
-    }
-    #order-summary-modal.is-open { transform: translateX(0); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-
-    #order-summary-list { flex-grow: 1; }
-
-    #cart-backdrop {
-      position: fixed; inset: 0; background-color: rgba(0,0,0,.5);
-      z-index: 49; opacity: 0; pointer-events: none; transition: opacity .5s ease-out;
-    }
-    #cart-backdrop.is-open { opacity: 1; pointer-events: auto; }
-
-    .modal-content-scrollable { max-height: 80vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-
-    /* Age Gate Loading Animation Styles */
-    .vial-container { width: 100px; height: 150px; position: relative; display: flex; align-items: flex-end; }
-    .vial { width: 70px; height: 120px; background: #fff; border: 3px solid #333; border-bottom-left-radius: 25px; border-bottom-right-radius: 25px; position: relative; overflow: hidden; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); }
-    .vial::before { content: ''; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 40px; height: 50px; background: #fff; border: 3px solid #333; border-bottom: none; border-radius: 10px 10px 0 0; }
-    .vial::after { content: ''; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 46px; height: 4px; background: #333; border-radius: 2px; z-index: 2; }
-    .liquid { position: absolute; bottom: 0; left: 0; width: 100%; background: #256997; animation: fillVial 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite; z-index: 1; }
-    .bubble { position: absolute; bottom: 0; background: #4184b2; border-radius: 50%; opacity: 0; animation: bubbleUp 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite; }
-    @keyframes fillVial { 0% { height: 0; } 100% { height: 100%; } }
-    @keyframes bubbleUp { 0% { transform: translateY(0) scale(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-100px) scale(1); opacity: 0; }
-
-    }
-    .button-loader { border: 4px solid rgba(255, 255, 255, 0.3); border-top-color: #fff; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    
-    .spline-container { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-    .spline-container iframe { width: 100%; height: 100%; border: 0; transform: translateZ(0); will-change: transform; }
-
-    .hero-background { position: relative; }
-    .hero-background::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.3); z-index: 1; }
-
-    .glowing-border { box-shadow: 0 0 10px rgba(0, 128, 128, 0.4); transition: box-shadow 0.3s ease-in-out; }
-
-    /* FAQ Styles */
-    .faq-item { background-color: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); margin-bottom: 1.5rem; border: 1px solid #e0e0e0; }
-    .faq-question { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; cursor: pointer; font-size: 1.1rem; font-weight: 600; color: #333; transition: color 0.3s ease; }
-    .faq-question:hover { color: #666; }
-    .faq-icon { width: 24px; height: 24px; transition: transform 0.3s ease-in-out; transform: rotate(0deg); color: #666; font-size: 1.5rem; line-height: 1; }
-    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out; padding-left: 1.5rem; padding-right: 1.5rem; color: #666; }
-    .faq-question.active .faq-icon { transform: rotate(45deg); }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen relative">
 
   <!-- ======================== Age Gate Section ======================== -->
-  <div id="ageGate" class="fixed inset-0 z-50 bg-gray-900 bg-opacity-80 flex items-center justify-center p-4 transition-opacity duration-300 ease-in-out">
+  <div id="ageGate"
+    class="fixed inset-0 z-50 bg-gray-900 bg-opacity-80 flex items-center justify-center p-4 transition-opacity duration-300 ease-in-out">
     <div class="bg-white rounded-xl shadow-2xl p-8 max-w-xl w-full text-center">
       <div id="ageGateContent">
         <div class="mb-6 flex justify-center">
-          <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG" alt="Company Logo" class="h-24">
+          <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG"
+            alt="Company Logo" class="h-24">
         </div>
         <h2 class="text-2xl font-semibold text-gray-800 mb-6">Are you 21 years of age or older?</h2>
         <div class="flex justify-center space-x-4 mb-6">
-          <button id="yesBtn" class="bg-primary-blue text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-primary-blue-dark transition-all">Yes</button>
-          <button id="noBtn" class="bg-white text-primary-blue font-bold py-3 px-8 rounded-lg shadow-md border-2 border-primary-blue hover:bg-primary-blue hover:text-white transition-all">No</button>
+          <button id="yesBtn"
+            class="bg-primary-blue text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-primary-blue-dark transition-all">Yes</button>
+          <button id="noBtn"
+            class="bg-white text-primary-blue font-bold py-3 px-8 rounded-lg shadow-md border-2 border-primary-blue hover:bg-primary-blue hover:text-white transition-all">No</button>
         </div>
-        <p class="text-sm text-gray-500 italic">By entering this site, you acknowledge and agree that this site is for research purposes only.</p>
+        <p class="text-sm text-gray-500 italic">By entering this site, you acknowledge and agree that this site is for
+          research purposes only.</p>
         <div id="rejectionMessage" class="hidden mt-4 p-4 text-center bg-red-100 text-red-700 rounded-lg">
           <p class="font-semibold">Access Denied.</p>
           <p>You must be 21 or older to view this content.</p>
@@ -133,53 +87,60 @@
   <div id="pageContainer" class="hidden flex-grow flex flex-col w-full min-h-screen">
     <div id="mainContent" class="flex-grow flex flex-col w-full px-4 transition-all z-10">
       <div class="sticky top-0 z-40">
-        <nav id="main-nav" class="bg-white shadow-md p-4 w-full flex flex-row md:flex-row justify-between items-center h-auto md:h-16 text-primary relative z-40 rounded-xl mb-4">
+        <nav id="main-nav"
+          class="bg-white shadow-md p-4 w-full flex flex-row md:flex-row justify-between items-center h-auto md:h-16 text-primary relative z-40 rounded-xl mb-4">
           <div class="flex items-center w-auto md:w-auto">
-            <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG" alt="Company Logo" class="h-10 sm:h-12 transform scale-150 origin-left">
+            <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG"
+              alt="Company Logo" class="h-10 sm:h-12 transform scale-150 origin-left">
           </div>
           <div class="flex items-center space-x-2 relative w-auto md:w-auto">
             <div id="search-container" class="flex-grow flex justify-center w-auto md:w-auto">
-              <input id="product-search" type="text" placeholder="Search products..." class="w-full md:w-64 px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all" aria-label="Product search">
+              <input id="product-search" type="text" placeholder="Search products..."
+                class="w-full md:w-64 px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all"
+                aria-label="Product search">
             </div>
           </div>
         </nav>
       </div>
-      
+
       <!-- Hero Section -->
-      <section class="hero-background flex flex-col md:flex-row items-center justify-start min-h-[60vh] md:min-h-[80vh] px-4 py-16 sm:px-8 text-white rounded-xl overflow-hidden mb-4 relative">
+      <section
+        class="hero-background flex flex-col md:flex-row items-center justify-start min-h-[60vh] md:min-h-[80vh] px-4 py-16 sm:px-8 text-white rounded-xl overflow-hidden mb-4 relative">
         <div class="spline-container opacity-80">
-          <iframe
-            src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
-            allow="autoplay; fullscreen; xr-spatial-tracking"
-            allowfullscreen
-            loading="lazy"
-            style="pointer-events:none"
-          ></iframe>
+          <iframe src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
+            allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy"
+            style="pointer-events:none"></iframe>
         </div>
         <div class="relative max-w-2xl z-20 mx-auto md:mx-0 text-left md:text-left hero-text">
           <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4">
-            <span class="text-base sm:text-xl md:text-2xl font-bold block mb-1 text-primary-blue-dark">MIDWAY GRAY</span>
-            The Balanced Source <br/>for Peptides
+            <span class="text-base sm:text-xl md:text-2xl font-bold block mb-1 text-primary-blue-dark">MIDWAY
+              GRAY</span>
+            The Balanced Source <br />for Peptides
           </h1>
           <p class="text-base sm:text-lg font-normal leading-relaxed mb-8">
             In the middle gray space, we find the balance between access, quality, and price.
           </p>
-          <button id="shopAllPeptidesBtn" class="bg-primary-blue text-white font-semibold py-3 px-8 rounded-full transition-transform transform hover:scale-105 hover:bg-primary-blue-dark focus:outline-none focus:ring-2 focus:ring-primary-blue-light focus:ring-opacity-50 shadow-lg">
+          <button id="shopAllPeptidesBtn"
+            class="bg-primary-blue text-white font-semibold py-3 px-8 rounded-full transition-transform transform hover:scale-105 hover:bg-primary-blue-dark focus:outline-none focus:ring-2 focus:ring-primary-blue-light focus:ring-opacity-50 shadow-lg">
             SHOP ALL PEPTIDES
           </button>
         </div>
-        <div class="relative z-10 mt-8 md:mt-0 w-full max-w-lg md:w-1/2 md:max-w-none md:absolute md:bottom-0 md:right-0">
-          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/hero_image.PNG" alt="Midway Grays Research Image" class="w-full h-auto object-contain hidden md:block">
-          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/mobile_hero.PNG" alt="Midway Grays Research Image Mobile" class="w-full h-auto object-contain block md:hidden">
+        <div
+          class="relative z-10 mt-8 md:mt-0 w-full max-w-lg md:w-1/2 md:max-w-none md:absolute md:bottom-0 md:right-0">
+          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/hero_image.PNG"
+            alt="Midway Grays Research Image" class="w-full h-auto object-contain hidden md:block">
+          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/mobile_hero.PNG"
+            alt="Midway Grays Research Image Mobile" class="w-full h-auto object-contain block md:hidden">
         </div>
       </section>
 
       <!-- Product Grid -->
       <div id="peptidesSection" class="mt-8 p-6 z-10">
         <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">PEPTIDES</h2>
-        <main id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 flex-grow pb-8"></main>
+        <main id="productGrid"
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 flex-grow pb-8"></main>
       </div>
-      
+
       <!-- FAQ Section -->
       <div class="w-full mx-auto mt-8 px-4 sm:px-8">
         <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">FAQ</h2>
@@ -189,9 +150,14 @@
             <span class="faq-icon">+</span>
           </div>
           <div class="faq-answer">
-            <p>At Midway Grays, our goal is to keep prices fair without cutting corners on quality. While we don’t run in-house testing, we rely on manufacturer results and Certificates of Analysis (COAs) verified through Janoshik.</p>
-            <p>We only work with vendors who have years of proven consistency and whose products have been spot-checked by independent labs. Whenever third-party blind testing is available, we use it to add another layer of reassurance.</p>
-            <p>Think of us as the “middle man” who filters for reliability—making sure you get trusted products without unnecessary markups.</p>
+            <p>At Midway Grays, our goal is to keep prices fair without cutting corners on quality. While we don’t run
+              in-house testing, we rely on manufacturer results and Certificates of Analysis (COAs) verified through
+              Janoshik.</p>
+            <p>We only work with vendors who have years of proven consistency and whose products have been spot-checked
+              by independent labs. Whenever third-party blind testing is available, we use it to add another layer of
+              reassurance.</p>
+            <p>Think of us as the “middle man” who filters for reliability—making sure you get trusted products without
+              unnecessary markups.</p>
           </div>
         </div>
         <div class="faq-item">
@@ -200,11 +166,12 @@
             <span class="faq-icon">+</span>
           </div>
           <div class="faq-answer">
-            <p>Simple—I keep my costs down and don’t mark things up just to pad margins. It’s just me running Midway Grays, no big overhead or fancy marketing.</p>
+            <p>Simple—I keep my costs down and don’t mark things up just to pad margins. It’s just me running Midway
+              Grays, no big overhead or fancy marketing.</p>
           </div>
         </div>
       </div>
-      
+
       <!-- Fallback Message -->
       <div id="fallbackMessage" class="hidden text-center p-8 z-10">
         <h3 class="text-2xl font-bold text-gray-800 mb-2">Site is broken.</h3>
@@ -217,9 +184,9 @@
       <div class="container mx-auto text-center">
         <p class="text-lg font-semibold mb-4">© 2024 Midway Grays</p>
         <div class="flex justify-center space-x-6">
-            <a href="#" class="hover:text-gray-200 transition-colors duration-300">Privacy Policy</a>
-            <a href="#" class="hover:text-gray-200 transition-colors duration-300">Terms of Service</a>
-            <a href="#" class="hover:text-gray-200 transition-colors duration-300">Sitemap</a>
+          <a href="#" class="hover:text-gray-200 transition-colors duration-300">Privacy Policy</a>
+          <a href="#" class="hover:text-gray-200 transition-colors duration-300">Terms of Service</a>
+          <a href="#" class="hover:text-gray-200 transition-colors duration-300">Sitemap</a>
         </div>
         <p class="mt-4 text-sm text-gray-200">Quality and transparency.</p>
       </div>
@@ -227,16 +194,22 @@
   </div>
 
   <!-- ======================== Cart and Modals ======================== -->
-  <button id="total-cost-button" class="w-full py-4 bg-orange-500 text-white font-bold text-lg rounded-t-lg shadow-lg hover:bg-orange-600 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 flex justify-center items-center px-6">
-    <i class="fas fa-shopping-cart mr-4 text-xl" aria-hidden="true"></i><span>View Cart: </span><span id="floating-total-cost">$0.00</span>
+  <button id="total-cost-button"
+    class="w-full py-4 bg-orange-500 text-white font-bold text-lg rounded-t-lg shadow-lg hover:bg-orange-600 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 flex justify-center items-center px-6">
+    <i class="fas fa-shopping-cart mr-4 text-xl" aria-hidden="true"></i><span>View Cart: </span><span
+      id="floating-total-cost">$0.00</span>
   </button>
   <div id="cart-backdrop" class="hidden"></div>
 
   <div id="order-summary-modal" class="p-8">
     <div class="flex justify-between items-center text-primary mb-4 pb-4 border-b border-gray-200">
       <h2 class="text-2xl font-bold">Your Order</h2>
-      <button id="close-order-summary" class="p-2 rounded-full text-gray-500 hover:text-primary-blue-light transition-colors" aria-label="Close cart drawer">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      <button id="close-order-summary"
+        class="p-2 rounded-full text-gray-500 hover:text-primary-blue-light transition-colors"
+        aria-label="Close cart drawer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
       </button>
     </div>
 
@@ -249,15 +222,15 @@
       <label for="promo-code-input" class="block text-gray-500 mb-2">Promo Code:</label>
       <div class="flex gap-2">
         <input id="promo-code-input" type="text"
-          class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
-          >
+          class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
         <button id="apply-promo-button" type="button"
           class="px-4 py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors">
           Apply
         </button>
       </div>
       <p id="promo-feedback" class="mt-2 text-sm hidden"></p>
-      <div id="applied-promo-pill" class="hidden mt-3 inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm font-semibold">
+      <div id="applied-promo-pill"
+        class="hidden mt-3 inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm font-semibold">
         <span id="applied-promo-text">FREESHIP applied</span>
         <button id="remove-promo-button" type="button" class="ml-2 text-green-600 hover:text-green-900">×</button>
       </div>
@@ -279,66 +252,205 @@
       <form id="order-form">
         <div class="mb-4">
           <label for="full-name-input" class="block text-gray-500 mb-2">Full Name:</label>
-          <input id="full-name-input" type="text" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="John Doe" required>
+          <input id="full-name-input" type="text"
+            class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+            placeholder="John Doe" required>
         </div>
         <div class="mb-4">
           <label for="email-input" class="block text-gray-500 mb-2">Email for confirmation:</label>
-          <input id="email-input" type="email" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="yourname@example.com" required>
+          <input id="email-input" type="email"
+            class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+            placeholder="yourname@example.com" required>
           <p id="email-error" class="text-red-500 text-sm mt-1 hidden">Please enter a valid email address.</p>
         </div>
         <div class="mb-4">
           <label for="phone-input" class="block text-gray-500 mb-2">Phone Number:</label>
-          <input id="phone-input" type="tel" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="555-555-5555" required>
+          <input id="phone-input" type="tel"
+            class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+            placeholder="555-555-5555" required>
         </div>
         <div class="mb-4">
           <label for="shipping-address-input" class="block text-gray-500 mb-2">Shipping Address:</label>
-          <input id="shipping-address-input" type="text" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="123 Main St" required>
+          <input id="shipping-address-input" type="text"
+            class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+            placeholder="123 Main St" required>
         </div>
         <div class="grid grid-cols-2 gap-4 mb-4">
           <div>
             <label for="city-input" class="block text-gray-500 mb-2">City:</label>
-            <input id="city-input" type="text" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="Anytown" required>
+            <input id="city-input" type="text"
+              class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+              placeholder="Anytown" required>
           </div>
           <div>
             <label for="state-input" class="block text-gray-500 mb-2">State:</label>
-            <input id="state-input" type="text" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="State" required>
+            <input id="state-input" type="text"
+              class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+              placeholder="State" required>
           </div>
         </div>
         <div class="mb-4">
           <label for="zip-input" class="block text-gray-500 mb-2">ZIP Code:</label>
-          <input id="zip-input" type="text" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light" placeholder="12345" required>
+          <input id="zip-input" type="text"
+            class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light"
+            placeholder="12345" required>
         </div>
 
+        <!-- ================= Payment Method Toggle + Sections ================= -->
+        <div class="payment-methods-section payment-anim" aria-hidden="true">
+          <div class="mb-4">
+            <label class="block text-gray-500 mb-2">Payment Method:</label>
+            <div id="payment-methods"
+              class="flex w-full divide-x divide-gray-300 rounded-lg overflow-hidden border border-gray-300">
+              <button type="button"
+                class="pay-method-btn flex-1 px-4 py-3 text-sm font-semibold text-center bg-primary-blue text-white"
+                data-method="venmo" aria-pressed="true">Venmo</button>
+
+              <button type="button"
+                class="pay-method-btn flex-1 px-4 py-3 text-sm font-semibold text-center bg-white text-gray-700"
+                data-method="paypal" aria-pressed="false">PayPal</button>
+
+              <button type="button"
+                class="pay-method-btn flex-1 px-4 py-3 text-sm font-semibold text-center bg-white text-gray-700"
+                data-method="bitcoin" aria-pressed="false">Bitcoin</button>
+
+            </div>
+          </div>
+
+          <!-- PayPal section -->
+          <div id="pay-paypal" class="my-6 hidden">
+            <div id="paypal-button-container"></div>
+            <p class="text-xs text-gray-500 mt-2">You’ll complete payment with PayPal. After approval, we’ll submit your
+              order.</p>
+          </div>
+
+          <!-- Venmo section -->
+          <div id="pay-venmo" class="mt-4">
+            <div class="max-w-xl w-full bg-yellow-50 border border-yellow-200 text-yellow-800 p-6 rounded-2xl mt-10">
+              <div class="flex items-start">
+                <div class="flex-shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-lg leading-6 font-bold">Important Notice</h3>
+                  <div class="mt-2 text-sm">
+                    <p>Please submit your order once you make payment via Venmo link. </p>
+
+                  </div>
+                  <p class="text-gray-700 font-semibold mb-2 mt-3">SCAN or CLICK the QR code to make payment:</p>
+                  <a id="cart-qr-link" href="#" target="_blank" rel="noopener">
+                    <img id="cart-qr-img" src="" alt="Venmo QR" class="mx-auto rounded-lg border border-gray-200"
+                      width="160" height="160" loading="lazy">
+                  </a>
+                  <p id="cart-qr-caption" class="text-xs text-gray-500 mt-1"></p>
+                  <!-- <div class="mt-2 text-sm">
+                    <p class="mt-4">
+                      If you have any questions or issues, you can:
+                      <ul class="list-disc list-inside mt-2 space-y-1">
+                        <li><span class="font-semibold">Email:</span> <a href="mailto:orders@midwaygrays.com"
+                            class="text-yellow-600 hover:text-yellow-900 underline">orders@midwaygrays.com</a></li>
+                        <li><span class="font-semibold">Telegram:</span> <a href="https://t.me/midwaygray" target="_blank"
+                            class="text-yellow-600 hover:text-yellow-900 underline">@midwaygray</a></li>
+                      </ul>
+                    </p>
+                  </div> -->
+                </div>
+              </div>
+              <div class="flex items-center mt-6">
+                <input id="confirm-paid-venmo" type="checkbox" class="mr-2 h-4 w-4">
+                <label for="confirm-paid-venmo" class="text-sm text-gray-700 select-none">I have made the payment
+                  above</label>
+              </div>
+              <button id="submit-button" type="submit"
+                class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
+                <span id="button-content" class="flex items-center justify-center">
+                  <span id="button-text">Submit Order</span>
+                  <span id="button-loader" class="hidden ml-2">
+                    <div class="button-loader"></div>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bitcoin section -->
+          <div id="pay-bitcoin" class="mt-4 hidden">
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+              <p class="text-sm text-gray-700 mb-2">Send the exact total to this BTC address:</p>
+              <div class="flex items-center gap-2">
+                <code id="btc-address"
+                  class="text-sm break-all px-2 py-1 bg-white border border-gray-300 rounded">bc1q4mrxld8jl42yp2hnz83dl8sa7spkm9ndmxclgj</code>
+                <button id="copy-btc" type="button"
+                  class="px-2 py-1 text-xs bg-primary-blue text-white rounded hover:bg-primary-blue-dark">Copy</button>
+              </div>
+              <label for="btc-txid" class="block text-sm text-gray-700 mt-4 mb-1">Transaction ID (TXID):</label>
+              <input id="btc-txid" type="text" placeholder="Paste your TXID…"
+                class="w-full p-3 rounded-lg bg-white border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
+              <p class="text-xs text-gray-500 mt-2">We’ll attach this TXID to your order so we can verify your payment.
+              </p>
+            </div>
+            <div class="flex items-center mt-6">
+              <input id="confirm-paid-btc" type="checkbox" class="mr-2 h-4 w-4">
+              <label for="confirm-paid-btc" class="text-sm text-gray-700 select-none">I have made the payment
+                above</label>
+            </div>
+            <button id="submit-button" type="submit"
+              class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
+              <span id="button-content" class="flex items-center justify-center">
+                <span id="button-text">Submit Order</span>
+                <span id="button-loader" class="hidden ml-2">
+                  <div class="button-loader"></div>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <!-- ================= /Payment Method Toggle + Sections ================= -->
+
         <!-- Warning -->
-        <div class="max-w-xl w-full bg-yellow-50 border border-yellow-200 text-yellow-800 p-6 rounded-2xl shadow-lg mt-10">
+        <!-- <div
+          class="max-w-xl w-full bg-yellow-50 border border-yellow-200 text-yellow-800 p-6 rounded-2xl shadow-lg mt-10">
           <div class="flex items-start">
             <div class="flex-shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
             <div class="ml-3">
               <h3 class="text-lg leading-6 font-bold">Important Notice</h3>
               <div class="mt-2 text-sm">
-                <p>This is not a payment. In order to complete your order, you must follow the payment options found in your confirmation email.</p>
-                <p class="mt-2">Failure to make your payment within <strong>24 hours</strong> will result in a canceled order.</p>
+                <p>This is not a payment. In order to complete your order, you must follow the payment options found in
+                  your confirmation email.</p>
+                <p class="mt-2">Failure to make your payment within <strong>24 hours</strong> will result in a canceled
+                  order.</p>
                 <p class="mt-4">
                   If you have any questions or issues, you can:
-                  <ul class="list-disc list-inside mt-2 space-y-1">
-                    <li><span class="font-semibold">Email:</span> <a href="mailto:orders@midwaygrays.com" class="text-yellow-600 hover:text-yellow-900 underline">orders@midwaygrays.com</a></li>
-                    <li><span class="font-semibold">Telegram:</span> <a href="https://t.me/midwaygray" target="_blank" class="text-yellow-600 hover:text-yellow-900 underline">@midwaygray</a></li>
-                  </ul>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                  <li><span class="font-semibold">Email:</span> <a href="mailto:orders@midwaygrays.com"
+                      class="text-yellow-600 hover:text-yellow-900 underline">orders@midwaygrays.com</a></li>
+                  <li><span class="font-semibold">Telegram:</span> <a href="https://t.me/midwaygray" target="_blank"
+                      class="text-yellow-600 hover:text-yellow-900 underline">@midwaygray</a></li>
+                </ul>
                 </p>
               </div>
             </div>
           </div>
-          <button id="submit-button" type="submit" class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
+          <button id="submit-button" type="submit"
+            class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
             <span id="button-content" class="flex items-center justify-center">
               <span id="button-text">Submit Order</span>
-              <span id="button-loader" class="hidden ml-2"><div class="button-loader"></div></span>
+              <span id="button-loader" class="hidden ml-2">
+                <div class="button-loader"></div>
+              </span>
             </span>
           </button>
-        </div>
+        </div> -->
       </form>
 
       <div id="confirmation-message" class="mt-4 text-center font-semibold hidden"></div>
@@ -346,621 +458,37 @@
   </div>
 
   <!-- Order Confirmation Modal -->
-  <div id="confirmation-modal" class="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center p-4 hidden z-50">
-    <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center border border-gray-200 modal-content-scrollable">
+  <div id="confirmation-modal"
+    class="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center text-left justify-center p-4 z-50 hidden">
+    <div
+      class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center border border-gray-200 modal-content-scrollable">
       <h3 class="text-2xl font-bold text-green-600 mb-4">Order Submitted!</h3>
-      <p class="text-gray-600 mb-4">Your order has been successfully submitted and is awaiting payment to be processed. An email confirmation has been sent.</p>
+      <p class="text-gray-600 mb-4">Your order was successfully submitted and has begun processing. A confirmation email
+        has been sent.</p>
       <p class="text-600 font-bold mb-4">Order ID: <span id="modal-order-id" class="text-primary"></span></p>
-      <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 text-left" role="alert">
-        <h4 class="font-bold text-lg mb-1">IMPORTANT!</h4>
-        <p>This is not a payment. Please proceed to the payment options detailed in your confirmation email.</p>
+      <div class="mt-2 text-sm items-left text-left">
+        <p class="mt-4">
+          If you have any questions or issues, you can:
+        <ul class="list-disc list-inside mt-2 space-y-1">
+          <li><span class="font-semibold">Email:</span> <a href="mailto:orders@midwaygrays.com"
+              class="text-yellow-600 hover:text-yellow-900 underline">orders@midwaygrays.com</a></li>
+          <li><span class="font-semibold">Telegram:</span> <a href="https://t.me/midwaygray" target="_blank"
+              class="text-yellow-600 hover:text-yellow-900 underline">@midwaygray</a></li>
+        </ul>
+        </p>
       </div>
-      <p class="text-gray-600 font-bold mb-6">We appreciate your business!</p>
-      <button id="modal-close-button" class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
+      <p class="text-gray-600 font-bold mb-6 mt-5">We appreciate your business!</p>
+
+      <button id="modal-close-button"
+        class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
         Close & Start New Order
       </button>
     </div>
   </div>
 
   <!-- ======================== JavaScript ======================== -->
-  <script type="module">
-    // Firebase v12 modular imports
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
-
-    // Firebase config
-    const firebaseConfig = {
-      apiKey: "AIzaSyCWgqGvXzXWBUWd_W-q7uEuARIBZj_JXyI",
-      authDomain: "peptide-inventory.firebaseapp.com",
-      projectId: "peptide-inventory",
-      storageBucket: "peptide-inventory.firebasestorage.app",
-      messagingSenderId: "547049240971",
-      appId: "1:547049240971:web:83b2e836fee57bb41f578e",
-      measurementId: "G-1W58JMJN37"
-    };
-
-    let app, db, auth, functions;
-    let submitSecureOrder, validatePromoCode;
-    const PRODUCTS_COLLECTION_PATH = 'inventory';
-    const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
-    let productData = {};
-
-    async function initFirebaseAndListeners() {
-      try {
-        app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        functions = getFunctions(app, 'us-central1');
-        submitSecureOrder = httpsCallable(functions, 'submitSecureOrder');
-        validatePromoCode = httpsCallable(functions, 'validatePromoCodeV2');
-
-        try { await signInAnonymously(auth); } catch (e) { /* noop */ }
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            const productsColRef = collection(db, PRODUCTS_COLLECTION_PATH);
-            onSnapshot(productsColRef, (querySnapshot) => {
-              const products = {};
-              if (!querySnapshot.empty) {
-                querySnapshot.forEach((doc) => { products[doc.id] = doc.data(); });
-                productData = products;
-                renderProducts(productData);
-                ageGate.classList.add('hidden');
-                pageContainer.classList.remove('hidden');
-              } else {
-                productGrid.innerHTML = '';
-                fallbackMessage.classList.remove('hidden');
-                ageGate.classList.add('hidden');
-                pageContainer.classList.remove('hidden');
-              }
-            }, (error) => {
-              fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="text-2xl font-bold text-gray-800 mb-2">Connection Error!</h3><p class="text-gray-600">Could not load products. (Error: ${error.message})</p></div>`;
-              fallbackMessage.classList.remove('hidden');
-              ageGate.classList.add('hidden');
-              pageContainer.classList.remove('hidden');
-            });
-          } else {
-            fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="2xl font-bold text-gray-800 mb-2">Authentication Failed!</h3><p class="text-gray-600">Could not authenticate user.</p></div>`;
-            fallbackMessage.classList.remove('hidden');
-            ageGate.classList.add('hidden');
-            pageContainer.classList.remove('hidden');
-          }
-        });
-      } catch (error) {
-        fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="text-2xl font-bold text-gray-800 mb-2">Initialization Error!</h3><p class="text-gray-600">Failed to initialize Firebase. (Error: ${error.message})</p></div>`;
-        fallbackMessage.classList.remove('hidden');
-        ageGate.classList.add('hidden');
-        pageContainer.classList.remove('hidden');
-      }
-    }
-
-    // ================== DOM Refs ==================
-    const ageGate = document.getElementById('ageGate');
-    const ageGateContent = document.getElementById('ageGateContent');
-    const ageGateLoading = document.getElementById('ageGateLoading');
-    const yesBtn = document.getElementById('yesBtn');
-    const noBtn = document.getElementById('noBtn');
-    const rejectionMessage = document.getElementById('rejectionMessage');
-    const pageContainer = document.getElementById('pageContainer');
-    const productGrid = document.getElementById('productGrid');
-    const productSearchInput = document.getElementById('product-search');
-    const mainNav = document.getElementById('main-nav');
-    const totalCostButton = document.getElementById('total-cost-button');
-    const floatingTotalCostElement = document.getElementById('floating-total-cost');
-    const orderSummaryDrawer = document.getElementById('order-summary-modal');
-    const cartBackdrop = document.getElementById('cart-backdrop');
-    const orderSummaryList = document.getElementById('order-summary-list');
-    const orderSubtotalElement = document.getElementById('order-subtotal');
-    const orderShippingElement = document.getElementById('order-shipping');
-    const orderTotalElement = document.getElementById('order-total');
-    const orderForm = document.getElementById('order-form');
-    const fullNameInput = document.getElementById('full-name-input');
-    const emailInput = document.getElementById('email-input');
-    const emailError = document.getElementById('email-error');
-    const phoneInput = document.getElementById('phone-input');
-    const shippingAddressInput = document.getElementById('shipping-address-input');
-    const cityInput = document.getElementById('city-input');
-    const stateInput = document.getElementById('state-input');
-    const zipInput = document.getElementById('zip-input');
-    const submitButton = document.getElementById('submit-button');
-    const confirmationMessage = document.getElementById('confirmation-message');
-    const modalOrderId = document.getElementById('modal-order-id');
-    const confirmationModal = document.getElementById('confirmation-modal');
-    const fallbackMessage = document.getElementById('fallbackMessage');
-    const buttonText = document.getElementById('button-text');
-    const buttonLoader = document.getElementById('button-loader');
-    const shopAllPeptidesBtn = document.getElementById('shopAllPeptidesBtn');
-    const peptidesSection = document.getElementById('peptidesSection');
-
-    // Promo DOM
-    const promoCodeInput = document.getElementById('promo-code-input');
-    const applyPromoButton = document.getElementById('apply-promo-button');
-    const promoFeedback = document.getElementById('promo-feedback');
-    const appliedPromoPill = document.getElementById('applied-promo-pill');
-    const appliedPromoText = document.getElementById('applied-promo-text');
-    const removePromoButton = document.getElementById('remove-promo-button');
-
-    // ================== Cart State ==================
-    let cart = {};
-    const baseShippingCost = 10.00; // Flat-rate base shipping
-    let appliedPromo = null;        // { code, type, value?, label? }
-
-    function currentShippingCost() {
-      if (appliedPromo && appliedPromo.type === 'free_shipping') return 0;
-      return baseShippingCost;
-    }
-
-    // ---------- NEW: totals helpers ----------
-    const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-
-    function computeTotals() {
-      const rawSubtotal = Object.values(cart)
-        .reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-      let discount = 0;
-      if (appliedPromo) {
-        const val = Number(appliedPromo.value) || 0;
-        if (appliedPromo.type === 'percent') {
-          discount = round2(rawSubtotal * (val / 100));
-        } else if (appliedPromo.type === 'fixed') {
-          discount = round2(Math.min(rawSubtotal, val));
-        }
-      }
-
-      const discountedSubtotal = round2(Math.max(0, rawSubtotal - discount));
-      const shipping = currentShippingCost();
-      const total = round2(discountedSubtotal + shipping);
-
-      return { rawSubtotal: round2(rawSubtotal), discount, discountedSubtotal, shipping, total };
-    }
-
-    // Update floating bar
-    function updateTotalCost() {
-      const { total } = computeTotals();
-      floatingTotalCostElement.textContent = `$${total.toFixed(2)}`;
-      if (Object.keys(cart).length > 0) totalCostButton.classList.add('is-visible');
-      else totalCostButton.classList.remove('is-visible');
-    }
-
-    // Render order summary (with discount row)
-    function renderOrderSummary() {
-      orderSummaryList.innerHTML = '';
-      if (Object.keys(cart).length === 0) {
-        orderSummaryList.innerHTML = '<p class="text-center text-gray-500 italic">Your cart is empty.</p>';
-        const { rawSubtotal, shipping, total } = computeTotals();
-        orderSubtotalElement.textContent = `$${rawSubtotal.toFixed(2)}`;
-        orderShippingElement.textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
-        orderTotalElement.textContent = `$${total.toFixed(2)}`;
-        // Hide discount row if it exists
-        const maybeDiscountRow = document.getElementById('order-discount-row');
-        if (maybeDiscountRow) maybeDiscountRow.style.display = 'none';
-        checkFormValidity();
-        return;
-      }
-
-      // Items
-      Object.keys(cart).forEach(productId => {
-        const item = cart[productId];
-        const itemTotal = item.price * item.quantity;
-        const itemElement = document.createElement('div');
-        itemElement.className = 'flex flex-col text-gray-800 border-b border-gray-200 pb-2 last:border-b-0 last:pb-0';
-        const itemTotalDisplay = `$${itemTotal.toFixed(2)}`;
-        const itemPriceDisplay = `$${item.price.toFixed(2)}`;
-        itemElement.innerHTML = `
-          <div class="flex justify-between items-center w-full">
-            <p class="font-semibold text-lg">${item.name}</p>
-            <span class="font-bold shrink-0">${itemTotalDisplay}</span>
-          </div>
-          <div class="flex justify-between items-center w-full mt-2">
-            <p class="text-sm text-gray-500">${itemPriceDisplay} per unit</p>
-            <div class="flex items-center space-x-2">
-              <button class="cart-btn p-1 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-colors" data-action="decrement" data-product-id="${productId}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
-              </button>
-              <span class="text-lg font-bold w-6 text-center">${item.quantity}</span>
-              <button class="cart-btn p-1 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-colors" data-action="increment" data-product-id="${productId}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-              </button>
-              <button class="cart-btn ml-4 text-gray-400 hover:text-red-500 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 rounded-full p-1" data-action="remove" data-product-id="${productId}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-            </div>
-          </div>
-        `;
-        orderSummaryList.appendChild(itemElement);
-      });
-
-      // Totals
-      const { rawSubtotal, discount, shipping, total } = computeTotals();
-      orderSubtotalElement.textContent = `$${rawSubtotal.toFixed(2)}`;
-      orderShippingElement.textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
-      orderTotalElement.textContent = `$${total.toFixed(2)}`;
-
-      // Inject/Update discount row
-      let discountRow = document.getElementById('order-discount-row');
-      if (!discountRow) {
-        discountRow = document.createElement('div');
-        discountRow.id = 'order-discount-row';
-        discountRow.className = 'flex justify-between items-center text-lg text-primary mb-2';
-        const totalsContainer = orderTotalElement.parentElement.parentElement;
-        const afterThis = orderSubtotalElement.parentElement;
-        totalsContainer.insertBefore(discountRow, afterThis.nextSibling);
-      }
-      if (discount > 0) {
-        discountRow.innerHTML = `
-          <span>Discount${appliedPromo?.label ? ` (${appliedPromo.label})` : ''}:</span>
-          <span id="order-discount" class="text-green-700">-$${discount.toFixed(2)}</span>
-        `;
-        discountRow.style.display = '';
-      } else {
-        discountRow.style.display = 'none';
-      }
-
-      checkFormValidity();
-    }
-
-    function resetAppState() {
-      cart = {};
-      appliedPromo = null;
-      updateTotalCost();
-      renderOrderSummary();
-      orderForm.reset();
-      confirmationModal.classList.add('hidden');
-      emailError.classList.add('hidden');
-      appliedPromoPill.classList.add('hidden');
-      promoFeedback.classList.add('hidden');
-      promoFeedback.textContent = '';
-      promoCodeInput.value = '';
-    }
-
-    // ================== Validation & Submit ==================
-    function checkFormValidity() {
-      const value = emailInput.value.trim();
-      const isEmailValid = value === '' ? false : emailInput.checkValidity();
-
-      if (value !== '' && !isEmailValid) emailError.classList.remove('hidden');
-      else emailError.classList.add('hidden');
-
-      const isFormFilledAndValid =
-        fullNameInput.value.trim() !== '' &&
-        isEmailValid &&
-        phoneInput.value.trim() !== '' &&
-        shippingAddressInput.value.trim() !== '' &&
-        cityInput.value.trim() !== '' &&
-        stateInput.value.trim() !== '' &&
-        zipInput.value.trim() !== '';
-
-      const isCartNotEmpty = Object.keys(cart).length > 0;
-      if (isFormFilledAndValid && isCartNotEmpty) {
-        submitButton.removeAttribute('disabled');
-        submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        submitButton.setAttribute('disabled', 'disabled');
-        submitButton.classList.add('opacity-50', 'cursor-not-allowed');
-      }
-    }
-
-    async function submitOrder(orderData) {
-      buttonText.classList.add('hidden');
-      buttonLoader.classList.remove('hidden');
-      submitButton.disabled = true;
-      confirmationMessage.textContent = '';
-      confirmationMessage.classList.add('hidden');
-
-      try {
-        const result = await submitSecureOrder(orderData);
-        const { orderId, subtotal, shippingCost, total } = result.data;
-
-        // reflect SERVER totals (source of truth)
-        orderSubtotalElement.textContent = `$${Number(subtotal).toFixed(2)}`;
-        orderShippingElement.textContent = Number(shippingCost) === 0 ? 'FREE' : `$${Number(shippingCost).toFixed(2)}`;
-        orderTotalElement.textContent = `$${Number(total).toFixed(2)}`;
-
-        modalOrderId.textContent = orderId;
-        confirmationModal.classList.remove('hidden');
-        orderSummaryDrawer.classList.remove('is-open');
-        cartBackdrop.classList.remove('is-open');
-      } catch (error) {
-        confirmationMessage.textContent = `Failed to submit order: ${error.message}.`;
-        confirmationMessage.classList.remove('hidden');
-      } finally {
-        buttonText.classList.remove('hidden');
-        buttonLoader.classList.add('hidden');
-        submitButton.disabled = false;
-      }
-    }
-
-    // ================== Product rendering & search ==================
-    const renderProducts = (productsToRender) => {
-      productGrid.innerHTML = '';
-      fallbackMessage.classList.add('hidden');
-      if (Object.keys(productsToRender).length === 0) {
-        productGrid.innerHTML = '<p class="text-center text-gray-500 italic">No products found matching your search.</p>';
-        return;
-      }
-      Object.keys(productsToRender).forEach(key => {
-        const product = productsToRender[key];
-        const inventory = product.currentInventory;
-        const isOutOfStock = (inventory || 0) <= 0;
-        const productCard = document.createElement('div');
-        productCard.className = `bg-white rounded-xl glowing-border overflow-hidden flex flex-col justify-end p-4 transition-transform duration-300 relative ${isOutOfStock ? 'opacity-70' : ''}`;
-        const vialWeight = product.totalVialWeight ? `${product.totalVialWeight}mg` : 'N/A';
-        const priceValue = (product.sellPricePerVial !== undefined) ? product.sellPricePerVial : product.price;
-        const priceDisplay = (typeof priceValue === 'number') ? `$${priceValue.toFixed(2)}` : 'Price N/A';
-
-        const coaButtonDisabled = !product.coa;
-        const coaButtonClasses = coaButtonDisabled 
-          ? 'bg-transparent border-2 border-gray-400 text-gray-400 cursor-not-allowed'
-          : 'bg-transparent border-2 border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white';
-
-        let buttonsHtml;
-        if (isOutOfStock) {
-          buttonsHtml = `<div class="w-full mt-4"><button class="w-full bg-gray-400 text-white font-bold py-2 rounded-lg cursor-not-allowed" disabled>Out of Stock</button></div>`;
-        } else {
-          buttonsHtml = `
-            <div class="flex justify-between items-center w-full mt-4">
-              <button class="coaBtn ${coaButtonClasses} font-bold py-2 px-4 rounded-lg transition-colors duration-300 flex-1 flex items-center justify-center space-x-2 mr-2" data-coa-url="${product.coa || ''}" ${coaButtonDisabled ? 'disabled' : ''}><i class="fa-solid fa-file-invoice"></i><span>COA</span></button>
-              <button class="addToCartBtn bg-primary-blue text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-blue-dark transition-colors flex-1 flex items-center justify-center space-x-2 ml-2" data-product-id="${key}"><i class="fa-solid fa-plus"></i><span>Add</span></button>
-            </div>
-          `;
-        }
-
-        let inventoryBadgeHtml = '';
-        if (inventory > 0) {
-          let badgeClasses = 'bg-green-500';
-          let dotClasses = 'bg-green-500';
-          let textClasses = 'text-green-500';
-          if (inventory < 5) {
-            badgeClasses = 'bg-yellow-500';
-            dotClasses = 'bg-yellow-500';
-            textClasses = 'text-yellow-500';
-          }
-          inventoryBadgeHtml = `
-            <div class="flex items-center ${badgeClasses} bg-opacity-10 ${textClasses} py-1 px-2 rounded-full text-xs font-semibold ml-auto">
-              <span class="w-2 h-2 ${dotClasses} rounded-full animate-pulse mr-2"></span>
-              Inventory: ${inventory}
-            </div>
-          `;
-        }
-        
-        const outOfStockBadge = isOutOfStock ? `
-          <div class="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center pointer-events-none">
-            <span class="text-white text-xl font-bold tracking-wider uppercase bg-red-600 px-4 py-2 rounded-lg shadow-lg rotate-12">Out of Stock</span>
-          </div>` : '';
-
-        productCard.innerHTML = `
-          <div class="flex flex-col flex-grow items-start w-full">
-            <div class="relative w-full overflow-hidden rounded-md">
-              <img src="${product.image || ''}" onerror="this.onerror=null;this.src='${productPlaceholder}';" alt="Product Image" class="w-full h-auto object-contain">
-              ${outOfStockBadge}
-            </div>
-            <div class="flex flex-col w-full mt-4">
-              <div class="flex items-center justify-between space-x-2 mb-2">
-                <div class="inline-block bg-primary-blue-light bg-opacity-10 text-primary-blue font-semibold w-fit rounded-full px-3 py-1 text-xs">${vialWeight}</div>
-                ${inventoryBadgeHtml}
-              </div>
-              <h3 class="text-xl font-bold text-gray-800">${product.name || key}</h3>
-              <p class="text-lg font-bold text-primary-blue-dark mb-2">${priceDisplay}</p>
-            </div>
-          </div>
-          <div class="flex flex-col w-full mt-auto">
-            ${buttonsHtml}
-          </div>
-        `;
-        productGrid.appendChild(productCard);
-      });
-    };
-
-    // ================== Event Listeners ==================
-    function attachEventListeners() {
-      // Age Gate
-      yesBtn.addEventListener('click', () => {
-        ageGateContent.classList.add('hidden');
-        ageGateLoading.classList.remove('hidden');
-        initFirebaseAndListeners();
-        sessionStorage.setItem('isAdult', 'true');
-      });
-      noBtn.addEventListener('click', () => { rejectionMessage.classList.remove('hidden'); });
-      if (sessionStorage.getItem('isAdult') === 'true') {
-        ageGate.classList.add('hidden');
-        pageContainer.classList.remove('hidden');
-        initFirebaseAndListeners();
-      }
-
-      // Navigation
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 0) mainNav.classList.add('sticky-scrolled');
-        else mainNav.classList.remove('sticky-scrolled');
-      });
-
-      // Search
-      productSearchInput.addEventListener('input', (event) => {
-        const searchTerm = event.target.value.toLowerCase();
-        if (!searchTerm) return renderProducts(productData);
-        const filtered = Object.fromEntries(
-          Object.entries(productData).filter(([_, p]) => (p.name || '').toLowerCase().includes(searchTerm))
-        );
-        renderProducts(filtered);
-      });
-
-      // Add to Cart / COA
-      productGrid.addEventListener('click', (e) => {
-        const target = e.target.closest('button');
-        if (!target) return;
-        if (target.classList.contains('addToCartBtn')) {
-          const productId = target.dataset.productId;
-          const product = productData[productId];
-          if (product && (product.currentInventory || 0) > 0) {
-            if (cart[productId]) {
-              if (cart[productId].quantity < product.currentInventory) {
-                cart[productId].quantity++;
-              }
-            } else {
-              const price = (product.sellPricePerVial !== undefined) ? product.sellPricePerVial : (product.price || 0);
-              cart[productId] = { id: productId, name: product.name || 'Item', price, quantity: 1 };
-            }
-            updateTotalCost();
-            renderOrderSummary();
-            totalCostButton.classList.add('is-visible');
-          }
-        } else if (target.classList.contains('coaBtn')) {
-          const coaUrl = target.dataset.coaUrl;
-          if (coaUrl) window.open(coaUrl, '_blank');
-        }
-      });
-
-      // Cart Drawer
-      totalCostButton.addEventListener('click', () => {
-        renderOrderSummary();
-        orderSummaryDrawer.classList.add('is-open');
-        cartBackdrop.classList.remove('hidden');
-        cartBackdrop.classList.add('is-open');
-      });
-      const closeDrawer = () => {
-        orderSummaryDrawer.classList.remove('is-open');
-        cartBackdrop.classList.remove('is-open');
-        cartBackdrop.classList.add('hidden');
-      };
-      document.getElementById('close-order-summary').addEventListener('click', closeDrawer);
-      cartBackdrop.addEventListener('click', closeDrawer);
-
-      // Cart Modify
-      orderSummaryDrawer.addEventListener('click', (event) => {
-        const target = event.target.closest('.cart-btn');
-        if (!target) return;
-        const productId = target.dataset.productId;
-        if (!cart[productId]) return;
-        const action = target.dataset.action;
-        const product = productData[productId];
-        if (action === 'increment') {
-          if (product && cart[productId].quantity < product.currentInventory) {
-            cart[productId].quantity++;
-          }
-        } else if (action === 'decrement') {
-          if (cart[productId].quantity > 1) cart[productId].quantity--;
-          else delete cart[productId];
-        } else if (action === 'remove') {
-          delete cart[productId];
-        }
-        renderOrderSummary();
-        updateTotalCost();
-        checkFormValidity();
-      });
-
-      // Promo: apply/remove
-      applyPromoButton.addEventListener('click', async () => {
-        const code = (promoCodeInput.value || '').trim();
-        if (!code) return;
-
-        const emailVal = (emailInput.value || '').trim();
-
-        applyPromoButton.disabled = true;
-        applyPromoButton.textContent = 'Applying...';
-        promoFeedback.classList.add('hidden');
-        promoFeedback.textContent = '';
-
-        try {
-          const resp = await validatePromoCode({ code, email: emailVal });
-          const promo = resp.data; // { code, type, label, value? }
-          appliedPromo = promo;
-
-          appliedPromoText.textContent = promo.label || `${promo.code} applied`;
-          appliedPromoPill.classList.remove('hidden');
-
-          promoFeedback.textContent = 'Promo applied!';
-          promoFeedback.className = 'mt-2 text-sm text-green-700';
-
-          // Recompute totals
-          renderOrderSummary();
-          updateTotalCost();
-        } catch (err) {
-          appliedPromo = null;
-          appliedPromoPill.classList.add('hidden');
-          promoFeedback.textContent = err.message || 'Invalid or expired code.';
-          promoFeedback.className = 'mt-2 text-sm text-red-600';
-        } finally {
-          promoFeedback.classList.remove('hidden');
-          applyPromoButton.disabled = false;
-          applyPromoButton.textContent = 'Apply';
-        }
-      });
-
-      removePromoButton.addEventListener('click', () => {
-        appliedPromo = null;
-        appliedPromoPill.classList.add('hidden');
-        promoFeedback.classList.add('hidden');
-        promoFeedback.textContent = '';
-        renderOrderSummary();
-        updateTotalCost();
-      });
-
-      // Submit
-      orderForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        checkFormValidity();
-        if (submitButton.disabled || Object.keys(cart).length === 0) return;
-
-        const itemsForCloudFunction = Object.values(cart).map(i => ({ id: i.id, quantity: i.quantity }));
-        const contactInfo = {
-          fullName: fullNameInput.value.trim(),
-          email: emailInput.value.trim(),
-          phone: phoneInput.value.trim(),
-          shippingAddress: `${shippingAddressInput.value.trim()}, ${cityInput.value.trim()}, ${stateInput.value.trim()} ${zipInput.value.trim()}`,
-        };
-        const promoCode = appliedPromo?.code || null;
-        submitOrder({ items: itemsForCloudFunction, contactInfo, promoCode });
-      });
-
-      // Confirmation Modal
-      document.getElementById('modal-close-button').addEventListener('click', () => resetAppState());
-
-      // Form inputs
-      [fullNameInput, emailInput, phoneInput, shippingAddressInput, cityInput, stateInput, zipInput].forEach(el => {
-        el.addEventListener('input', checkFormValidity);
-      });
-
-      // Smooth scroll
-      if (shopAllPeptidesBtn && peptidesSection) {
-        shopAllPeptidesBtn.addEventListener('click', () => {
-          peptidesSection.scrollIntoView({ behavior: 'smooth' });
-        });
-      }
-    }
-
-    // Init
-    window.addEventListener('load', () => {
-      attachEventListeners();
-      updateTotalCost();
-      checkFormValidity();
-    });
-  </script>
-  
-  <script>
-    // FAQ accordion
-    document.addEventListener('DOMContentLoaded', () => {
-      const faqItems = document.querySelectorAll('.faq-item');
-      faqItems.forEach(item => {
-        const question = item.querySelector('.faq-question');
-        const answer = item.querySelector('.faq-answer');
-        question.addEventListener('click', () => {
-          const isActive = question.classList.contains('active');
-          faqItems.forEach(other => {
-            const q = other.querySelector('.faq-question');
-            const a = other.querySelector('.faq-answer');
-            q.classList.remove('active'); a.style.maxHeight = '0'; a.style.paddingTop = '0'; a.style.paddingBottom = '0';
-          });
-          if (!isActive) {
-            question.classList.add('active');
-            answer.style.maxHeight = '9999px';
-            answer.style.paddingTop = '1.5rem';
-            answer.style.paddingBottom = '1.5rem';
-          }
-        });
-      });
-    });
-  </script>
+  <script type="module" src="app.js"></script>
 
 </body>
+
 </html>
