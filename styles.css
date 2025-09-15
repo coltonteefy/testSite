@@ -294,3 +294,50 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Animate payment method section switches */
+.pay-section {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: max-height 280ms ease, opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.pay-section.is-active {
+  max-height: 1000px; /* large enough for content */
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Terms modal animations */
+#terms-modal-backdrop {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+#terms-modal {
+  pointer-events: none;
+}
+
+.terms-panel {
+  transform: scale(0.97);
+  opacity: 0;
+  transition: transform 250ms ease, opacity 200ms ease;
+}
+
+#terms-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#terms-modal.is-open {
+  pointer-events: auto;
+}
+
+.terms-panel.is-open {
+  transform: scale(1);
+  opacity: 1;
+}

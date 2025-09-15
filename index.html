@@ -180,15 +180,88 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-gradient-to-r from-primary-blue to-dark-teal text-white mt-auto p-10 rounded-t-xl w-full">
-      <div class="container mx-auto text-center">
-        <p class="text-lg font-semibold mb-4">© 2024 Midway Grays</p>
-        <div class="flex justify-center space-x-6">
-          <a href="#" class="hover:text-gray-200 transition-colors duration-300">Privacy Policy</a>
-          <a href="#" class="hover:text-gray-200 transition-colors duration-300">Terms of Service</a>
-          <a href="#" class="hover:text-gray-200 transition-colors duration-300">Sitemap</a>
+    <footer class="bg-gradient-to-r from-primary-blue to-dark-teal text-white mt-auto w-full">
+      <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <!-- Brand -->
+          <div>
+            <div class="flex items-center space-x-3 mb-4">
+              <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG" alt="Midway Grays" class="h-16 sm:h-20">
+            </div>
+            <p class="text-sm text-gray-100 mb-4">Balanced access, quality, and price.</p>
+            <ul class="space-y-2 text-sm">
+              <li class="flex items-center text-gray-100"><span class="mr-2">✅</span>Trusted products</li>
+              <li class="flex items-center text-gray-100"><span class="mr-2">📨</span>Fast support</li>
+              <li class="flex items-center text-gray-100"><span class="mr-2">🚚</span>Quick shipping</li>
+            </ul>
+          </div>
+
+          <!-- Quick Links -->
+          <div>
+            <h3 class="text-2xl font-semibold mb-2">Quick Links</h3>
+            <div class="h-0.5 w-16 bg-primary-blue mb-4"></div>
+            <ul class="space-y-2">
+              <li><a href="#peptidesSection" class="text-white hover:text-primary-blue-light">All Products</a></li>
+              <li><a href="#" class="text-white hover:text-primary-blue-light">COAs</a></li>
+              <li><a href="#" class="text-white hover:text-primary-blue-light">Contact</a></li>
+            </ul>
+          </div>
+
+          <!-- Contact Us -->
+          <div>
+            <h3 class="text-2xl font-semibold mb-2">Contact Us</h3>
+            <div class="h-0.5 w-16 bg-primary-blue mb-4"></div>
+            <ul class="space-y-3 text-sm">
+              <li class="flex items-center space-x-3">
+                <i class="fa-brands fa-telegram text-xl"></i>
+                <a href="https://t.me/midwaygray" target="_blank" rel="noopener" class="text-white hover:text-primary-blue-light break-all">t.me/midwaygray</a>
+              </li>
+              <li class="flex items-center space-x-3">
+                <i class="fa-solid fa-phone text-xl"></i>
+                <a href="tel:4046300071" class="text-white hover:text-primary-blue-light">404-630-0071</a>
+              </li>
+              <li class="flex items-center space-x-3">
+                <i class="fa-regular fa-envelope text-xl"></i>
+                <a href="mailto:support@midwaygrays.com" class="text-white hover:text-primary-blue-light">support@midwaygrays.com</a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Newsletter -->
+          <div>
+            <h3 class="text-2xl font-semibold mb-2">Our Newsletter</h3>
+            <div class="h-0.5 w-16 bg-primary-blue mb-4"></div>
+            <p class="text-sm text-gray-200 mb-3">Stay up to date with news and product updates.</p>
+            <form onsubmit="return false" class="space-y-2">
+              <input type="email" placeholder="Email Address" class="w-full px-3 py-2 rounded-md text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-blue-light bg-white" />
+              <button type="button" class="w-full bg-primary-blue hover:bg-primary-blue-dark focus:ring-2 focus:ring-primary-blue-light text-white font-semibold py-2 rounded-md transition-colors">Submit</button>
+            </form>
+          </div>
         </div>
-        <p class="mt-4 text-sm text-gray-200">Quality and transparency.</p>
+
+        <!-- Divider -->
+        <div class="my-8 border-t border-white/20"></div>
+
+        <!-- Policies row -->
+        <div class="w-full">
+          <div class="max-w-3xl mx-auto bg-white/10 backdrop-blur rounded-xl px-5 py-4">
+            <div class="flex flex-wrap gap-x-4 gap-y-2 justify-center text-sm">
+              <a href="#" id="open-terms" class="text-white hover:text-gray-200">Terms & Conditions</a>
+              <span class="opacity-60">|</span>
+              <a href="#" class="text-white hover:text-gray-200">Privacy Policy</a>
+              <span class="opacity-60">|</span>
+              <a href="#" class="text-white hover:text-gray-200">Shipping and Refund Policy</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- FDA Disclaimer -->
+        <p class="mt-6 text-center text-xs text-gray-200 leading-relaxed">
+          FDA Disclaimer: The statements made within this website have not been evaluated by the US Food and Drug Administration. The statements and the products of this company are not intended to diagnose, treat, cure or prevent any disease. Midway Gray is not a compounding pharmacy or chemical compounding facility as defined under 503A of the Federal Food, Drug, and Cosmetic act. Midway Gray is not an outsourcing facility as defined under 503B of the Federal Food, Drug, and Cosmetic act. All products are sold for research, laboratory, or analytical purposes only, and are not for human consumption.
+        </p>
+
+        <!-- Copyright -->
+        <div class="mt-4 text-center text-xs text-gray-300">© 2024 Midway Grays. For Research Use Only.</div>
       </div>
     </footer>
   </div>
@@ -454,7 +527,7 @@
       </form>
 
       <div id="confirmation-message" class="mt-4 text-center font-semibold hidden"></div>
-    </div>
+  </div>
   </div>
 
   <!-- Order Confirmation Modal -->
@@ -483,6 +556,35 @@
         class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
         Close & Start New Order
       </button>
+    </div>
+  </div>
+
+  <!-- Terms & Conditions Modal -->
+  <div id="terms-modal-backdrop" class="fixed inset-0 bg-black/60 z-50 opacity-0 pointer-events-none"></div>
+  <div id="terms-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+    <div class="terms-panel bg-white w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Hero -->
+      <div class="bg-gradient-to-r from-primary-blue to-dark-teal text-white p-8">
+        <h2 id="terms-title" class="text-3xl sm:text-4xl font-extrabold">Terms & Conditions</h2>
+      </div>
+      <!-- Content -->
+      <div class="p-6 overflow-y-auto space-y-6 text-gray-800 flex-1">
+        <section class="space-y-2"><h3 class="text-xl font-bold">1. Research Use Only</h3><p>All products sold by Midway Gray are intended strictly for laboratory research purposes only. They are not for human or veterinary use, consumption, injection, or diagnostic applications. You agree not to use our products in any way that violates local, state, federal, or international laws.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">2. Legal Disclaimer</h3><p>The products available on this site have not been evaluated by the FDA or any other regulatory body. Nothing on this website should be interpreted as medical advice, treatment guidance, or an endorsement of off-label use. Midway Gray does not offer products for use as drugs, cosmetics, supplements, or food additives.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">3. Eligibility</h3><p>To purchase from Midway Gray, you must be:</p><ul class="list-disc list-inside"><li>At least 21 years old</li><li>A qualified researcher, licensed institution, or entity using the products for lawful laboratory research</li></ul><p>We reserve the right to refuse service to anyone suspected of using products improperly.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">4. Product Information</h3><p>While we strive for accuracy, product descriptions, labels, and technical specifications are subject to change without notice. All peptides are offered as-is, with Certificate of Analysis (COA) provided upon request. Purity is batch-tested but not guaranteed beyond the listed shelf life.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">5. Order Acceptance &amp; Fulfillment</h3><p>Orders are typically processed within 1–2 business days. Midway Gray reserves the right to cancel or refuse any order at our sole discretion, including if we believe it violates our terms of sale or poses legal risk.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">6. Shipping &amp; Risk</h3><p>Once a product leaves our facility, it becomes the responsibility of the carrier and the purchaser. Midway Gray is not responsible for delays, state-specific restrictions, or losses once the package has been shipped.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">7. Returns &amp; Refunds</h3><p>Due to the nature of our products, we do not accept returns. If you receive a damaged or incorrect item, please contact support within 48 hours of delivery for assistance.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">8. Intellectual Property</h3><p>All content on this site, including logos, text, images, and trademarks, is the property of Midway Gray and may not be used without express written permission.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">9. Limitation of Liability</h3><p>In no event shall Midway Gray be liable for any direct, indirect, incidental, punitive, or consequential damages arising from product misuse, site use, or order fulfillment.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">10. Privacy</h3><p>Your privacy is important to us. Please review our Privacy Policy for information on how we collect and use your data.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">11. Modifications</h3><p>We reserve the right to update these Terms and Conditions at any time. It is your responsibility to check this page for updates. Continued use of the site indicates acceptance of the latest terms.</p></section>
+        <section class="space-y-2"><h3 class="text-xl font-bold">12. Contact</h3><p>If you have any questions about these Terms and Conditions, contact us at:</p><ul class="space-y-1"><li>✉️ <a class="text-primary-blue hover:underline" href="mailto:support@midwaygrays.com">support@midwaygrays.com</a></li><li>📞 <a class="text-primary-blue hover:underline" href="tel:4046300071">404-630-0071</a></li></ul></section>
+      </div>
+      <div class="p-4 border-t flex justify-end bg-white">
+        <button id="terms-close" class="px-4 py-2 rounded-md bg-primary-blue text-white hover:bg-primary-blue-dark focus:ring-2 focus:ring-primary-blue-light">Close</button>
+      </div>
     </div>
   </div>
 

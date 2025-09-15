@@ -143,6 +143,13 @@
     const copyBtcBtn = document.getElementById('copy-btc');
     const btcTxIdInput = document.getElementById('btc-txid');
 
+    // Terms modal DOM
+    const openTermsLink = document.getElementById('open-terms');
+    const termsBackdrop = document.getElementById('terms-modal-backdrop');
+    const termsModal = document.getElementById('terms-modal');
+    const termsPanel = termsModal ? termsModal.querySelector('.terms-panel') : null;
+    const termsCloseBtn = document.getElementById('terms-close');
+
     // ================== Cart & Payment State ==================
     let cart = {};
     const baseShippingCost = 10.00;
@@ -176,7 +183,7 @@
 
     // ---- Venmo helpers ----
     const VENMO_USERNAME = "coltonteefy";
-    const VENMO_UNIVERSAL = "https://account.venmo.com";
+    const VENMO_UNIVERSAL = "https://venmo.com";
     const VENMO_AUDIENCE = "private";
 
     function getCartSid() {
@@ -219,10 +226,7 @@
       const note = getPendingOrderNote();
 
       const venmoUrl =
-        `${VENMO_UNIVERSAL}/${encodeURIComponent(VENMO_USERNAME)}` +
-        `?txn=pay&amount=${encodeURIComponent(amount)}` +
-        `&note=${encodeURIComponent(note)}` +
-        `&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
+        `${VENMO_UNIVERSAL}/${encodeURIComponent(VENMO_USERNAME)}?txn=pay&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
 
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(venmoUrl)}`;
 
@@ -299,6 +303,23 @@
       const { total } = computeTotals();
       renderPayPalButton(total); // re-render on switch
       checkFormValidity();       // BTC may require TXID
+    }
+
+    // Terms modal helpers
+    function openTerms() {
+      if (!termsBackdrop || !termsModal || !termsPanel) return;
+      termsBackdrop.classList.add('is-open');
+      termsModal.classList.add('is-open');
+      termsPanel.classList.add('is-open');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeTerms() {
+      if (!termsBackdrop || !termsModal || !termsPanel) return;
+      termsBackdrop.classList.remove('is-open');
+      termsModal.classList.remove('is-open');
+      termsPanel.classList.remove('is-open');
+      document.body.classList.remove('overflow-hidden');
     }
 
     // Render order summary (with discount row)
@@ -782,6 +803,12 @@
           peptidesSection.scrollIntoView({ behavior: 'smooth' });
         });
       }
+
+      // Terms modal events
+      if (openTermsLink) openTermsLink.addEventListener('click', (e) => { e.preventDefault(); openTerms(); });
+      if (termsBackdrop) termsBackdrop.addEventListener('click', closeTerms);
+      if (termsCloseBtn) termsCloseBtn.addEventListener('click', closeTerms);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTerms(); });
 
       // Default method
       setPaymentMethod('venmo');
