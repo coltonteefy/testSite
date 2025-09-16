@@ -213,7 +213,7 @@
 
     // ---- Venmo helpers ----
     const VENMO_USERNAME = "coltonteefy";
-    const VENMO_UNIVERSAL = "https://venmo.com";
+    const VENMO_UNIVERSAL = "https://account.venmo.com";
     const VENMO_AUDIENCE = "private";
 
     function getCartSid() {
@@ -256,7 +256,7 @@
       const note = getPendingOrderNote();
 
       const venmoUrl =
-        `${VENMO_UNIVERSAL}/${encodeURIComponent(VENMO_USERNAME)}?txn=pay&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
+        `${VENMO_UNIVERSAL}/pay?recipients=${encodeURIComponent(VENMO_USERNAME)}&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
 
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(venmoUrl)}`;
 
