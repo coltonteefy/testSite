@@ -190,8 +190,21 @@
     const BITCOIN_ADDRESS = "bc1q4mrxld8jl42yp2hnz83dl8sa7spkm9ndmxclgj";
     if (btcAddressEl) btcAddressEl.textContent = BITCOIN_ADDRESS;
 
+    function isLocalFreeShipping() {
+      const state = (stateInput?.value || '').trim().toLowerCase();
+      if (!(state === 'ut' || state === 'utah')) return false;
+
+      const city = (cityInput?.value || '').trim().toLowerCase();
+      if (!city) return false;
+
+      const normalizedCity = city.replace(/\s+/g, ' ').trim();
+      const cityKey = normalizedCity.replace(/[^a-z]/g, '');
+      return cityKey === 'washington' || cityKey === 'washingtoncity' || cityKey === 'stgeorge';
+    }
+
     function currentShippingCost() {
       if (appliedPromo && appliedPromo.type === 'free_shipping') return 0;
+      if (isLocalFreeShipping()) return 0;
       return baseShippingCost;
     }
 
@@ -886,6 +899,14 @@
       // Form inputs
       [fullNameInput, emailInput, phoneInput, shippingAddressInput, cityInput, stateInput, zipInput].forEach(el => {
         el.addEventListener('input', checkFormValidity);
+      });
+
+      const refreshTotalsForAddress = () => {
+        updateTotalCost();
+        if (Object.keys(cart).length > 0) renderOrderSummary();
+      };
+      [cityInput, stateInput].forEach(el => {
+        if (el) el.addEventListener('input', refreshTotalsForAddress);
       });
 
       // Payment confirmation checkboxes
