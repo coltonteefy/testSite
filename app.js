@@ -1,7 +1,7 @@
     // Firebase v12 modular imports
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
 
     // Firebase config
@@ -18,6 +18,7 @@
     let app, db, auth, functions;
     let submitSecureOrder, validatePromoCode;
     let reserveOrderId; // NEW
+    let subscribeEmailFn; // NEW
     const PRODUCTS_COLLECTION_PATH = 'inventory';
     const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
     let productData = {};
@@ -31,11 +32,17 @@
         submitSecureOrder = httpsCallable(functions, 'submitSecureOrder');
         validatePromoCode = httpsCallable(functions, 'validatePromoCodeV2');
         reserveOrderId = httpsCallable(functions, 'reserveOrderId'); // NEW
+        subscribeEmailFn = httpsCallable(functions, 'subscribeEmail'); // NEW (server preferred)
 
         try { await signInAnonymously(auth); } catch (e) { /* noop */ }
 
         onAuthStateChanged(auth, (user) => {
           if (user) {
+            // enable newsletter submit now that Firebase is initialized
+            if (newsletterSubmitBtn) {
+              newsletterSubmitBtn.disabled = false;
+              newsletterSubmitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
             const productsColRef = collection(db, PRODUCTS_COLLECTION_PATH);
             onSnapshot(productsColRef, (querySnapshot) => {
               const products = {};
@@ -144,6 +151,10 @@
     const btcAddressEl = document.getElementById('btc-address');
     const copyBtcBtn = document.getElementById('copy-btc');
     const btcTxIdInput = document.getElementById('btc-txid');
+    // Newsletter DOM
+    const newsletterEmailInput = document.getElementById('newsletter-email-input');
+    const newsletterSubmitBtn = document.getElementById('newsletter-submit-btn');
+    const newsletterFeedback = document.getElementById('newsletter-feedback');
 
     // Terms modal DOM
     const openTermsLink = document.getElementById('open-terms');
@@ -781,6 +792,56 @@
             copyBtcBtn.textContent = 'Copied!';
             setTimeout(() => (copyBtcBtn.textContent = 'Copy'), 1200);
           } catch { }
+        });
+      }
+
+      // Newsletter submit
+      if (newsletterSubmitBtn && newsletterEmailInput) {
+        newsletterSubmitBtn.addEventListener('click', async () => {
+          const email = (newsletterEmailInput.value || '').trim();
+          if (!email || !newsletterEmailInput.checkValidity()) {
+            if (newsletterFeedback) {
+              newsletterFeedback.textContent = 'Please enter a valid email.';
+              newsletterFeedback.className = 'text-xs text-red-200';
+            }
+            return;
+          }
+          newsletterSubmitBtn.disabled = true;
+          const prevLabel = newsletterSubmitBtn.textContent;
+          newsletterSubmitBtn.textContent = 'Submitting...';
+          try {
+            // Prefer Cloud Function (server-side auth/rules); fall back to client Firestore addDoc
+            if (subscribeEmailFn) {
+              const resp = await subscribeEmailFn({ email });
+              const existed = !!(resp && resp.data && resp.data.existed);
+              if (newsletterFeedback) {
+                newsletterFeedback.textContent = existed ? 'You\'re already subscribed.' : 'Thanks! You\'re on the list.';
+                newsletterFeedback.className = 'text-xs ' + (existed ? 'text-green-200' : 'text-green-200');
+              }
+              // Early return since we already set feedback
+              newsletterSubmitBtn.disabled = false;
+              newsletterSubmitBtn.textContent = prevLabel;
+              return;
+            } else {
+              await addDoc(collection(db, 'emailList'), {
+                email: email.toLowerCase(),
+                createdAt: serverTimestamp(),
+                source: 'site-footer'
+              });
+            }
+            if (newsletterFeedback) {
+              newsletterFeedback.textContent = 'Thanks! You\'re on the list.';
+              newsletterFeedback.className = 'text-xs text-green-200';
+            }
+          } catch (e) {
+            if (newsletterFeedback) {
+              newsletterFeedback.textContent = 'Failed to subscribe. Please try again later.';
+              newsletterFeedback.className = 'text-xs text-red-200';
+            }
+          } finally {
+            newsletterSubmitBtn.disabled = false;
+            newsletterSubmitBtn.textContent = prevLabel;
+          }
         });
       }
 
