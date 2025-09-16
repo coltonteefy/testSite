@@ -141,6 +141,7 @@
     const cartQrLink = document.getElementById('cart-qr-link');
     const cartQrCaption = document.getElementById('cart-qr-caption');
     const openVenmoButton = document.getElementById('open-venmo-button');
+    const openVenmoTextLink = document.getElementById('open-venmo-text-link');
 
     // Payment method DOM
     const paymentMethodsWrap = document.getElementById('payment-methods');
@@ -269,7 +270,7 @@
       const note = getPendingOrderNote();
 
       const venmoUrl =
-        `${VENMO_UNIVERSAL}/${encodeURIComponent(VENMO_USERNAME)}?txn=pay&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
+        `${VENMO_UNIVERSAL}/${encodeURIComponent(VENMO_USERNAME)}?txn=pay&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}`;
         // `${VENMO_UNIVERSAL}/pay?recipients=${encodeURIComponent(VENMO_USERNAME)}&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
 
 
@@ -278,6 +279,10 @@
       cartQrImg.src = qrUrl;
       cartQrLink.href = venmoUrl;
       if (openVenmoButton) openVenmoButton.href = venmoUrl;
+      if (openVenmoTextLink) {
+        openVenmoTextLink.href = venmoUrl;
+        openVenmoTextLink.textContent = venmoUrl;
+      }
       cartQrCaption.textContent = `${note} — $${amount}`;
     }
     // ---- /Venmo helpers ----
