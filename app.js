@@ -185,6 +185,75 @@
     }
     const baseShippingCost = 10.00;
     let appliedPromo = null;
+    let autoFreeShipApplied = false;
+    let autoFreeShipDisabled = false;
+    const AUTO_FREESHIP_CODE = 'FREESHIP';
+
+    function setPromoState(promo, { message = '', messageClass = '', showFeedback = false, autoApplied = false } = {}) {
+      appliedPromo = promo;
+
+      if (promo) {
+        if (appliedPromoText) appliedPromoText.textContent = promo.label || `${promo.code} applied`;
+        if (appliedPromoPill) appliedPromoPill.classList.remove('hidden');
+
+        if (promoFeedback) {
+          if (showFeedback && message) {
+            promoFeedback.textContent = message;
+            promoFeedback.className = messageClass || 'mt-2 text-sm text-green-700';
+            promoFeedback.classList.remove('hidden');
+          } else {
+            promoFeedback.classList.add('hidden');
+            promoFeedback.textContent = '';
+          }
+        }
+      } else {
+        if (appliedPromoPill) appliedPromoPill.classList.add('hidden');
+        if (promoFeedback) {
+          promoFeedback.classList.add('hidden');
+          promoFeedback.textContent = '';
+        }
+      }
+
+      autoFreeShipApplied = !!promo && autoApplied && promo.code === AUTO_FREESHIP_CODE;
+    }
+
+    function clearPromoState() {
+      setPromoState(null);
+    }
+
+    function updateAutoFreeShippingPromo({ skipRender = false } = {}) {
+      const eligible = isLocalFreeShipping();
+      let changed = false;
+
+      if (!eligible) {
+        if (autoFreeShipApplied && appliedPromo?.code === AUTO_FREESHIP_CODE) {
+          clearPromoState();
+          changed = true;
+        }
+        autoFreeShipApplied = false;
+        autoFreeShipDisabled = false;
+      } else if (!autoFreeShipDisabled && (!appliedPromo || autoFreeShipApplied || appliedPromo.code === AUTO_FREESHIP_CODE)) {
+        if (!autoFreeShipApplied) {
+          const promo = { code: AUTO_FREESHIP_CODE, type: 'free_shipping', label: 'Free Local Shipping' };
+          setPromoState(promo, {
+            message: 'Local free shipping applied automatically.',
+            messageClass: 'mt-2 text-sm text-green-700',
+            showFeedback: true,
+            autoApplied: true
+          });
+          changed = true;
+        }
+      } else if (autoFreeShipApplied && appliedPromo && appliedPromo.code !== AUTO_FREESHIP_CODE) {
+        autoFreeShipApplied = false;
+      }
+
+      if (changed && !skipRender) {
+        renderOrderSummary();
+        updateTotalCost();
+      }
+
+      return changed;
+    }
     let latestVenmoUrl = null;
 
     // Payment selection
@@ -377,6 +446,7 @@
 
     // Render order summary (with discount row)
     function renderOrderSummary() {
+      const promoChanged = updateAutoFreeShippingPromo({ skipRender: true });
       orderSummaryList.innerHTML = '';
       if (Object.keys(cart).length === 0) {
         orderSummaryList.innerHTML = '<p class="text-center text-gray-500 italic">Your cart is empty.</p>';
@@ -389,6 +459,7 @@
         renderPayPalButton(0);
         checkFormValidity();
         updateVenmoQr();
+        if (promoChanged) updateTotalCost();
         return;
       }
 
@@ -453,19 +524,19 @@
       renderPayPalButton(total);
       checkFormValidity();
       updateVenmoQr();
+      if (promoChanged) updateTotalCost();
     }
 
     function resetAppState() {
       cart = {};
-      appliedPromo = null;
+      clearPromoState();
+      autoFreeShipApplied = false;
+      autoFreeShipDisabled = false;
       updateTotalCost();
       renderOrderSummary();
       orderForm.reset();
       confirmationModal.classList.add('hidden');
       emailError.classList.add('hidden');
-      appliedPromoPill.classList.add('hidden');
-      promoFeedback.classList.add('hidden');
-      promoFeedback.textContent = '';
       promoCodeInput.value = '';
       sessionStorage.removeItem('draftOrderId'); // next cart gets a fresh id
       // keep pendingOrderNote so user can still pay the prior order via QR if needed
@@ -766,21 +837,20 @@
         try {
           const resp = await validatePromoCode({ code, email: emailVal });
           const promo = resp.data; // { code, type, label, value? }
-          appliedPromo = promo;
-
-          appliedPromoText.textContent = promo.label || `${promo.code} applied`;
-          appliedPromoPill.classList.remove('hidden');
-
-          promoFeedback.textContent = 'Promo applied!';
-          promoFeedback.className = 'mt-2 text-sm text-green-700';
-
+          setPromoState(promo, {
+            message: 'Promo applied!',
+            messageClass: 'mt-2 text-sm text-green-700',
+            showFeedback: true,
+            autoApplied: false
+          });
           renderOrderSummary();
           updateTotalCost();
         } catch (err) {
-          appliedPromo = null;
-          appliedPromoPill.classList.add('hidden');
+          const wasAuto = autoFreeShipApplied && appliedPromo?.code === AUTO_FREESHIP_CODE;
+          if (!wasAuto) clearPromoState();
           promoFeedback.textContent = err.message || 'Invalid or expired code.';
           promoFeedback.className = 'mt-2 text-sm text-red-600';
+          if (!wasAuto) updateAutoFreeShippingPromo();
         } finally {
           promoFeedback.classList.remove('hidden');
           applyPromoButton.disabled = false;
@@ -789,10 +859,15 @@
       });
 
       removePromoButton.addEventListener('click', () => {
-        appliedPromo = null;
-        appliedPromoPill.classList.add('hidden');
-        promoFeedback.classList.add('hidden');
-        promoFeedback.textContent = '';
+        const wasAuto = autoFreeShipApplied && appliedPromo?.code === AUTO_FREESHIP_CODE;
+        clearPromoState();
+        if (wasAuto) {
+          autoFreeShipApplied = false;
+          autoFreeShipDisabled = true;
+        } else {
+          autoFreeShipApplied = false;
+          updateAutoFreeShippingPromo({ skipRender: true });
+        }
         renderOrderSummary();
         updateTotalCost();
       });
@@ -929,8 +1004,9 @@
       });
 
       const refreshTotalsForAddress = () => {
+        const promoChanged = updateAutoFreeShippingPromo({ skipRender: true });
         updateTotalCost();
-        if (Object.keys(cart).length > 0) renderOrderSummary();
+        if (promoChanged || Object.keys(cart).length > 0) renderOrderSummary();
       };
       [cityInput, stateInput].forEach(el => {
         if (el) el.addEventListener('input', refreshTotalsForAddress);
@@ -957,6 +1033,7 @@
 
       // Default method
       setPaymentMethod('venmo');
+      updateAutoFreeShippingPromo({ skipRender: true });
     }
 
     // Init
