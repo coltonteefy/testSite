@@ -280,6 +280,11 @@ body {
   transform: rotate(45deg);
 }
 
+/* Slow spin for the Learn More dial */
+.animate-spin-slow {
+  animation: spin 18s linear infinite;
+}
+
 /* Payment methods section animation */
 .payment-anim {
   overflow: hidden;

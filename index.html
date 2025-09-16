@@ -120,9 +120,21 @@
           <p class="text-base sm:text-lg font-normal leading-relaxed mb-8">
             In the middle gray space, we find the balance between access, quality, and price.
           </p>
-          <button id="shopAllPeptidesBtn"
-            class="bg-primary-blue text-white font-semibold py-3 px-8 rounded-full transition-transform transform hover:scale-105 hover:bg-primary-blue-dark focus:outline-none focus:ring-2 focus:ring-primary-blue-light focus:ring-opacity-50 shadow-lg">
-            SHOP ALL PEPTIDES
+          <!-- Rotating Learn More dial -->
+          <button id="learnMoreDial" aria-label="Shop peptides"
+            class="relative inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full group focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
+            <svg class="absolute inset-0 w-full h-full text-white opacity-90 group-hover:opacity-100 animate-spin-slow"
+                 viewBox="0 0 250 250" width="250" height="250" xmlns="http://www.w3.org/2000/svg" style="overflow: visible">
+              <defs>
+                <path id="dialCircle" d="M125,125 m-100,0 a100,100 0 1,1 200,0 a100,100 0 1,1 -200,0" pathLength="628" />
+              </defs>
+              <text font-size="20" fill="currentColor" style="letter-spacing:2px; text-rendering:geometricPrecision">
+                <textPath href="#dialCircle" startOffset="0" textLength="600" lengthAdjust="spacing">SHOP PEPTIDES • SHOP PEPTIDES •</textPath>
+              </text>
+            </svg>
+            <span class="relative z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white/90 text-primary-blue group-hover:bg-white">
+              <i class="fa-solid fa-arrow-down"></i>
+            </span>
           </button>
         </div>
         <div

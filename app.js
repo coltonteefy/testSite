@@ -117,6 +117,7 @@
       return { btn, text, loader };
     }
     const shopAllPeptidesBtn = document.getElementById('shopAllPeptidesBtn');
+    const learnMoreDial = document.getElementById('learnMoreDial');
     const peptidesSection = document.getElementById('peptidesSection');
 
     // Promo DOM
@@ -153,6 +154,23 @@
 
     // ================== Cart & Payment State ==================
     let cart = {};
+    const CART_STORAGE_KEY = 'midwayCartV1';
+
+    function syncCartStorage() {
+      try {
+        if (Object.keys(cart).length > 0) localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        else localStorage.removeItem(CART_STORAGE_KEY);
+      } catch {}
+    }
+
+    function loadCartFromStorage() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') cart = parsed;
+      } catch {}
+    }
     const baseShippingCost = 10.00;
     let appliedPromo = null;
 
@@ -418,6 +436,7 @@
       promoCodeInput.value = '';
       sessionStorage.removeItem('draftOrderId'); // next cart gets a fresh id
       // keep pendingOrderNote so user can still pay the prior order via QR if needed
+      syncCartStorage();
     }
 
     // ================== Validation & Submit ==================
@@ -495,6 +514,12 @@
         await updateVenmoQr();
         // Clear draft so the next cart reserves a fresh order ID
         sessionStorage.removeItem('draftOrderId');
+
+        // Clear cart after successful order
+        cart = {};
+        syncCartStorage();
+        updateTotalCost();
+        renderOrderSummary();
 
         modalOrderId.textContent = orderId;
         confirmationModal.classList.remove('hidden');
@@ -634,10 +659,12 @@
             if (cart[productId]) {
               if (cart[productId].quantity < product.currentInventory) {
                 cart[productId].quantity++;
+                syncCartStorage();
               }
             } else {
               const price = (product.sellPricePerVial !== undefined) ? product.sellPricePerVial : (product.price || 0);
               cart[productId] = { id: productId, name: product.name || 'Item', price, quantity: 1 };
+              syncCartStorage();
             }
             updateTotalCost();
             renderOrderSummary();
@@ -676,12 +703,15 @@
         if (action === 'increment') {
           if (product && cart[productId].quantity < product.currentInventory) {
             cart[productId].quantity++;
+            syncCartStorage();
           }
         } else if (action === 'decrement') {
           if (cart[productId].quantity > 1) cart[productId].quantity--;
           else delete cart[productId];
+          syncCartStorage();
         } else if (action === 'remove') {
           delete cart[productId];
+          syncCartStorage();
         }
         renderOrderSummary();
         updateTotalCost();
@@ -800,10 +830,12 @@
       if (confirmPaidBtc) confirmPaidBtc.addEventListener('change', checkFormValidity);
 
       // Smooth scroll
+      const scrollToProducts = () => peptidesSection && peptidesSection.scrollIntoView({ behavior: 'smooth' });
       if (shopAllPeptidesBtn && peptidesSection) {
-        shopAllPeptidesBtn.addEventListener('click', () => {
-          peptidesSection.scrollIntoView({ behavior: 'smooth' });
-        });
+        shopAllPeptidesBtn.addEventListener('click', scrollToProducts);
+      }
+      if (learnMoreDial && peptidesSection) {
+        learnMoreDial.addEventListener('click', scrollToProducts);
       }
 
       // Terms modal events
@@ -827,6 +859,9 @@
 
       // Generate a fresh cart SID immediately
       getCartSid();
+
+      // Load persisted cart, if any
+      loadCartFromStorage();
 
       updateTotalCost();
       checkFormValidity();
