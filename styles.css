@@ -3,6 +3,61 @@ body {
   background-color: #f7fafc;
 }
 
+.usa-banner {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(37, 105, 151, 0.15);
+}
+
+.usa-banner-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: usa-banner-scroll 16s linear infinite;
+}
+
+.usa-banner-item {
+  display: flex;
+  align-items: center;
+  padding: 0 2.5rem;
+  white-space: nowrap;
+  color: #256997;
+}
+
+.usa-banner-item i {
+  margin-right: 0.5rem;
+}
+
+.usa-flag-icon {
+  display: inline-block;
+  width: 20px;
+  height: 14px;
+  background: linear-gradient(90deg,
+      #1a3c7c 0,
+      #1a3c7c 40%,
+      transparent 40%),
+    repeating-linear-gradient(to bottom,
+      #b22234 0,
+      #b22234 20%,
+      #ffffff 20%,
+      #ffffff 40%);
+  background-size: 20px 14px, 20px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.08);
+}
+
+@keyframes usa-banner-scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 .scroll-hidden::-webkit-scrollbar {
   display: none;
 }
