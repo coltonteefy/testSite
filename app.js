@@ -185,6 +185,7 @@
     }
     const baseShippingCost = 10.00;
     let appliedPromo = null;
+    let latestVenmoUrl = null;
 
     // Payment selection
     let selectedPayment = 'venmo';
@@ -283,6 +284,7 @@
         openVenmoTextLink.href = venmoUrl;
         openVenmoTextLink.textContent = venmoUrl;
       }
+      latestVenmoUrl = venmoUrl;
       cartQrCaption.textContent = `${note} — $${amount}`;
     }
     // ---- /Venmo helpers ----
@@ -812,6 +814,26 @@
             copyBtcBtn.textContent = 'Copied!';
             setTimeout(() => (copyBtcBtn.textContent = 'Copy'), 1200);
           } catch { }
+        });
+      }
+
+      function openVenmoWindow() {
+        if (!latestVenmoUrl) return;
+        const win = window.open(latestVenmoUrl, '_blank');
+        if (win) win.opener = null;
+      }
+
+      if (openVenmoButton) {
+        openVenmoButton.addEventListener('click', (event) => {
+          event.preventDefault();
+          openVenmoWindow();
+        });
+      }
+
+      if (openVenmoTextLink) {
+        openVenmoTextLink.addEventListener('click', (event) => {
+          event.preventDefault();
+          openVenmoWindow();
         });
       }
 
