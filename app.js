@@ -256,7 +256,9 @@
       const note = getPendingOrderNote();
 
       const venmoUrl =
-        `${VENMO_UNIVERSAL}/pay?recipients=${encodeURIComponent(VENMO_USERNAME)}&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
+        `${VENMO_UNIVERSAL}/${encodeURIComponent(VENMO_USERNAME)}?txn=pay&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
+    // `${VENMO_UNIVERSAL}/pay?recipients=${encodeURIComponent(VENMO_USERNAME)}&amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&audience=${encodeURIComponent(VENMO_AUDIENCE)}`;
+
 
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(venmoUrl)}`;
 
