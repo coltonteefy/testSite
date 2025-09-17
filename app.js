@@ -397,9 +397,18 @@
           const draftOrderId = sessionStorage.getItem('draftOrderId') || null;
 
           const paymentMethod = 'paypal';
-          const paymentMeta = { paypalOrderId: data?.orderID || null };
+          const paymentType = paymentMethod;
+          const paymentMeta = { type: paymentType, paypalOrderId: data?.orderID || null };
 
-          submitOrder({ items: itemsForCloudFunction, contactInfo, promoCode, draftOrderId, paymentMethod, paymentMeta });
+          submitOrder({
+            items: itemsForCloudFunction,
+            contactInfo,
+            promoCode,
+            draftOrderId,
+            paymentMethod,
+            paymentMeta,
+            paymentType,
+          });
         }),
         onError: (err) => { alert('PayPal error: ' + err); }
       }).render(paypalContainer);
@@ -985,14 +994,33 @@
         const draftOrderId = sessionStorage.getItem('draftOrderId') || null;
 
         const paymentMethod = selectedPayment;
-        let paymentMeta = null;
+        const paymentType = paymentMethod;
+        const paymentMeta = { type: paymentType };
+        let transactionNumber = null;
+
         if (paymentMethod === 'bitcoin') {
-          paymentMeta = { txid: (btcTxIdInput?.value || '').trim(), address: BITCOIN_ADDRESS };
+          const txid = (btcTxIdInput?.value || '').trim();
+          paymentMeta.txid = txid;
+          paymentMeta.address = BITCOIN_ADDRESS;
+          transactionNumber = txid;
         } else if (paymentMethod === 'venmo') {
-          paymentMeta = { venmoUser: VENMO_USERNAME, note: getPendingOrderNote() };
+          paymentMeta.venmoUser = VENMO_USERNAME;
+          paymentMeta.note = getPendingOrderNote();
         }
 
-        submitOrder({ items: itemsForCloudFunction, contactInfo, promoCode, draftOrderId, paymentMethod, paymentMeta });
+        const orderPayload = {
+          items: itemsForCloudFunction,
+          contactInfo,
+          promoCode,
+          draftOrderId,
+          paymentMethod,
+          paymentMeta,
+          paymentType,
+        };
+
+        if (transactionNumber) orderPayload.transactionNumber = transactionNumber;
+
+        submitOrder(orderPayload);
       });
 
       // Confirmation Modal
