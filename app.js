@@ -404,6 +404,37 @@
       if (coinbaseStatus) setCoinbaseStatus('Coinbase Onramp not started.');
     }
 
+    async function loadCoinbaseScript(url) {
+      if (coinbaseScriptLoaded || window.CoinbaseOnramp) {
+        coinbaseScriptLoaded = true;
+        return;
+      }
+      const existing = document.querySelector('script[data-coinbase-onramp]');
+      if (existing) {
+        await new Promise((resolve, reject) => {
+          existing.addEventListener('load', () => {
+            coinbaseScriptLoaded = true;
+            resolve();
+          });
+          existing.addEventListener('error', () => reject(new Error('Failed to load Coinbase Onramp script.')));
+        });
+        return;
+      }
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url || DEFAULT_COINBASE_ONRAMP_WIDGET_URL;
+        script.async = true;
+        script.defer = true;
+        script.dataset.coinbaseOnramp = 'true';
+        script.onload = () => {
+          coinbaseScriptLoaded = true;
+          resolve();
+        };
+        script.onerror = () => reject(new Error('Failed to load Coinbase Onramp script.'));
+        document.head.appendChild(script);
+      });
+    }
+
     async function ensureCoinbaseReady() {
       if (coinbaseInitPromise) {
         try { await coinbaseInitPromise; } catch { return false; }
@@ -422,6 +453,7 @@
           const cfg = resp?.data || {};
           if (!cfg.enabled) throw new Error('Coinbase Onramp is not enabled.');
           coinbaseConfig = cfg;
+          await loadCoinbaseScript(cfg.widgetUrl);
           clearCoinbaseError();
           setCoinbaseStatus('Coinbase Onramp is ready. Click the button below to start.');
         } catch (err) {
@@ -442,36 +474,24 @@
       }
     }
 
-    function openCoinbasePopup(params) {
-      const width = 480;
-      const height = 780;
-      const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
-      const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2);
-      const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no`;
-      return window.open(params.url, 'coinbase_onramp_popup', features);
-    }
+    function buildCoinbaseWidgetParameters(amountUsd, email) {
+      const params = Array.isArray(coinbaseConfig?.widgetParameters) || (coinbaseConfig?.widgetParameters && typeof coinbaseConfig.widgetParameters === 'object')
+        ? JSON.parse(JSON.stringify(coinbaseConfig.widgetParameters))
+        : {};
 
-    function buildCoinbaseQuery(amountUsd, email) {
-      const baseUrl = 'https://www.coinbase.com/onramp';
-      const params = new URLSearchParams();
-      params.set('appId', coinbaseConfig.appId);
-      if (coinbaseConfig.clientApiKey) params.set('apiKey', coinbaseConfig.clientApiKey);
-      params.set('environment', coinbaseConfig.environment || 'sandbox');
-      params.set('experience', coinbaseConfig.experience || 'popup');
-      if (coinbaseConfig.defaultAsset) params.set('defaultAsset', coinbaseConfig.defaultAsset);
-      if (coinbaseConfig.defaultNetwork) params.set('defaultNetwork', coinbaseConfig.defaultNetwork);
-      if (coinbaseConfig.defaultFiatCurrency) params.set('defaultFiatCurrency', coinbaseConfig.defaultFiatCurrency);
-      if (Array.isArray(coinbaseConfig.destinationWallets)) {
-        params.set('destinationWallets', JSON.stringify(coinbaseConfig.destinationWallets));
+      if (!params.destinationWallets) params.destinationWallets = coinbaseConfig?.destinationWallets || [];
+      if (!params.defaultFiatCurrency && coinbaseConfig?.defaultFiatCurrency) params.defaultFiatCurrency = coinbaseConfig.defaultFiatCurrency;
+      if (!params.defaultAsset && coinbaseConfig?.defaultAsset) params.defaultAsset = coinbaseConfig.defaultAsset;
+      if (!params.defaultNetwork && coinbaseConfig?.defaultNetwork) params.defaultNetwork = coinbaseConfig.defaultNetwork;
+      if (amountUsd) {
+        const amount = Number(amountUsd).toFixed(2);
+        params.defaultAmount = amount;
+        params.presetFiatAmounts = Array.isArray(params.presetFiatAmounts)
+          ? Array.from(new Set([...params.presetFiatAmounts, amount]))
+          : [amount];
       }
-      if (coinbaseConfig.widgetParameters && typeof coinbaseConfig.widgetParameters === 'object') {
-        params.set('widgetParameters', JSON.stringify(coinbaseConfig.widgetParameters));
-      }
-
-      if (amountUsd) params.set('defaultAmount', Number(amountUsd).toFixed(2));
-      if (email) params.set('email', email);
-
-      return `${baseUrl}?${params.toString()}`;
+      if (email) params.email = email;
+      return params;
     }
 
     async function openCoinbaseOnramp() {
@@ -486,15 +506,42 @@
         const { total } = computeTotals();
         const amount = Math.max(0, Number(total || 0));
         const email = (emailInput.value || '').trim();
-        const url = buildCoinbaseQuery(amount, email);
-
-        const popup = openCoinbasePopup({ url });
-        if (!popup) {
-          throw new Error('Browser blocked the Coinbase popup. Please allow popups for this site.');
-        }
-
         coinbaseSessionId = null;
         coinbaseSucceeded = false;
+        if (confirmPaidCoinbase) confirmPaidCoinbase.checked = false;
+
+        const widgetParameters = buildCoinbaseWidgetParameters(amount, email);
+
+        const baseConfig = {
+          appId: coinbaseConfig.appId,
+          experience: coinbaseConfig.experience || 'new_tab',
+          widgetParameters,
+          onSuccess: (event) => {
+            coinbaseSessionId = event?.session?.id || event?.sessionId || null;
+            coinbaseSucceeded = Boolean(coinbaseSessionId);
+            if (confirmPaidCoinbase) confirmPaidCoinbase.checked = coinbaseSucceeded;
+            setCoinbaseStatus('Coinbase payment recorded. Click Submit Order to finish.');
+            clearCoinbaseError();
+            checkFormValidity();
+          },
+          onExit: (event) => {
+            if (!coinbaseSessionId) {
+              setCoinbaseStatus('Coinbase Onramp closed before completion.', { isError: true });
+            }
+          },
+          onEvent: () => {},
+        };
+        if (coinbaseConfig.clientApiKey) baseConfig.clientApiKey = coinbaseConfig.clientApiKey;
+
+        if (window.CoinbaseOnramp?.open) {
+          window.CoinbaseOnramp.open(baseConfig);
+        } else if (window.CoinbaseOnramp?.init) {
+          const instance = window.CoinbaseOnramp.init(baseConfig);
+          instance.open();
+        } else {
+          throw new Error('Coinbase Onramp SDK not available.');
+        }
+
         setCoinbaseStatus('Coinbase Onramp opened in a new window. Complete checkout, then return here.');
       } catch (err) {
         showCoinbaseError(err?.message || 'Failed to open Coinbase Onramp.');
@@ -730,7 +777,7 @@
       // Checkbox confirmations
       const venmoPaid = !!(confirmPaidVenmo && confirmPaidVenmo.checked);
       const btcPaid = !!(confirmPaidBtc && confirmPaidBtc.checked);
-      const coinbasePaid = !!(confirmPaidCoinbase && confirmPaidCoinbase.checked);
+      const coinbasePaid = !!(confirmPaidCoinbase && confirmPaidCoinbase.checked && coinbaseSessionId);
 
       // Individual allows per method
       const venmoAllow = isFormFilledAndValid && isCartNotEmpty && venmoPaid;
