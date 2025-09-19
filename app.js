@@ -19,6 +19,7 @@
     let submitSecureOrder, validatePromoCode;
     let reserveOrderId; // NEW
     let subscribeEmailFn; // NEW
+    let getCoinbaseOnrampConfigFn;
     const PRODUCTS_COLLECTION_PATH = 'inventory';
     const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
     let productData = {};
@@ -33,6 +34,7 @@
         validatePromoCode = httpsCallable(functions, 'validatePromoCodeV2');
         reserveOrderId = httpsCallable(functions, 'reserveOrderId'); // NEW
         subscribeEmailFn = httpsCallable(functions, 'subscribeEmail'); // NEW (server preferred)
+        getCoinbaseOnrampConfigFn = httpsCallable(functions, 'getCoinbaseOnrampConfig');
 
         try { await signInAnonymously(auth); } catch (e) { /* noop */ }
 
@@ -109,14 +111,24 @@
     const zipInput = document.getElementById('zip-input');
     const submitButtonVenmo = document.querySelector('#pay-venmo #submit-button');
     const submitButtonBtc = document.querySelector('#pay-bitcoin #submit-button');
+    const submitButtonCoinbase = document.querySelector('#pay-coinbase #submit-button');
+    const payCoinbase = document.getElementById('pay-coinbase');
+    const openCoinbaseButton = document.getElementById('open-coinbase-onramp');
+    const coinbaseStatus = document.getElementById('coinbase-status');
+    const coinbaseErrors = document.getElementById('coinbase-errors');
     const confirmationMessage = document.getElementById('confirmation-message');
     const modalOrderId = document.getElementById('modal-order-id');
     const confirmationModal = document.getElementById('confirmation-modal');
     const fallbackMessage = document.getElementById('fallbackMessage');
     const confirmPaidVenmo = document.getElementById('confirm-paid-venmo');
     const confirmPaidBtc = document.getElementById('confirm-paid-btc');
+    const confirmPaidCoinbase = document.getElementById('confirm-paid-coinbase');
 
-    const getActiveSubmitButton = () => (selectedPayment === 'bitcoin' ? submitButtonBtc : submitButtonVenmo);
+    const getActiveSubmitButton = () => {
+      if (selectedPayment === 'bitcoin') return submitButtonBtc;
+      if (selectedPayment === 'coinbase') return submitButtonCoinbase;
+      return submitButtonVenmo;
+    };
     function getActiveButtonParts() {
       const btn = getActiveSubmitButton();
       const text = btn ? btn.querySelector('#button-text') : null;
@@ -254,7 +266,14 @@
 
       return changed;
     }
+    const DEFAULT_COINBASE_ONRAMP_WIDGET_URL = 'https://www.coinbase.com/onramp/embedded-widget.js';
     let latestVenmoUrl = null;
+    let coinbaseConfig = null;
+    let coinbaseInitPromise = null;
+    let coinbaseScriptLoaded = false;
+    let coinbaseSessionId = null;
+    let coinbaseSucceeded = false;
+    let coinbaseLoading = false;
 
     // Payment selection
     let selectedPayment = 'venmo';
@@ -356,6 +375,196 @@
       latestVenmoUrl = venmoUrl;
       cartQrCaption.textContent = `${note} — $${amount}`;
     }
+
+    function setCoinbaseStatus(message, { isError = false } = {}) {
+      if (!coinbaseStatus) return;
+      coinbaseStatus.textContent = message;
+      coinbaseStatus.classList.toggle('text-red-600', isError);
+      coinbaseStatus.classList.toggle('text-gray-500', !isError);
+    }
+
+    function clearCoinbaseError() {
+      if (!coinbaseErrors) return;
+      coinbaseErrors.classList.add('hidden');
+      coinbaseErrors.textContent = '';
+    }
+
+    function showCoinbaseError(message) {
+      if (!coinbaseErrors) return;
+      coinbaseErrors.textContent = message;
+      coinbaseErrors.classList.remove('hidden');
+    }
+
+    function resetCoinbaseState() {
+      coinbaseSessionId = null;
+      coinbaseSucceeded = false;
+      coinbaseLoading = false;
+      if (confirmPaidCoinbase) confirmPaidCoinbase.checked = false;
+      clearCoinbaseError();
+      if (coinbaseStatus) {
+        setCoinbaseStatus('Coinbase Onramp not started.');
+      }
+    }
+
+    async function loadCoinbaseScript(url) {
+      if (coinbaseScriptLoaded || window.CoinbaseOnramp) {
+        coinbaseScriptLoaded = true;
+        return;
+      }
+      const existing = document.querySelector('script[data-coinbase-onramp]');
+      if (existing) {
+        await new Promise((resolve, reject) => {
+          existing.addEventListener('load', () => {
+            coinbaseScriptLoaded = true;
+            resolve();
+          });
+          existing.addEventListener('error', () => reject(new Error('Failed to load Coinbase Onramp script.')));
+        });
+        return;
+      }
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url || DEFAULT_COINBASE_ONRAMP_WIDGET_URL;
+        script.async = true;
+        script.defer = true;
+        script.dataset.coinbaseOnramp = 'true';
+        script.onload = () => {
+          coinbaseScriptLoaded = true;
+          resolve();
+        };
+        script.onerror = () => reject(new Error('Failed to load Coinbase Onramp script.'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function ensureCoinbaseReady() {
+      if (coinbaseInitPromise) {
+        try {
+          await coinbaseInitPromise;
+        } catch { return false; }
+        return Boolean(coinbaseConfig);
+      }
+
+      if (!getCoinbaseOnrampConfigFn) {
+        showCoinbaseError('Coinbase Onramp is unavailable right now.');
+        return false;
+      }
+
+      coinbaseInitPromise = (async () => {
+        try {
+          setCoinbaseStatus('Checking Coinbase Onramp availability…');
+          const resp = await getCoinbaseOnrampConfigFn();
+          const cfg = resp?.data || {};
+          if (!cfg.enabled) {
+            throw new Error('Coinbase Onramp is not enabled.');
+          }
+          coinbaseConfig = cfg;
+          await loadCoinbaseScript(cfg.widgetUrl);
+          clearCoinbaseError();
+          setCoinbaseStatus('Coinbase Onramp is ready. Click the button below to start.');
+        } catch (err) {
+          coinbaseConfig = null;
+          showCoinbaseError(err?.message || 'Failed to initialize Coinbase Onramp.');
+          setCoinbaseStatus('Coinbase Onramp unavailable.', { isError: true });
+          throw err;
+        }
+      })();
+
+      try {
+        await coinbaseInitPromise;
+        return Boolean(coinbaseConfig);
+      } catch {
+        return false;
+      } finally {
+        coinbaseInitPromise = null;
+      }
+    }
+
+    function buildCoinbaseWidgetParameters(amountUsd, email) {
+      const params = Array.isArray(coinbaseConfig?.widgetParameters) || (coinbaseConfig?.widgetParameters && typeof coinbaseConfig.widgetParameters === 'object')
+        ? JSON.parse(JSON.stringify(coinbaseConfig.widgetParameters))
+        : {};
+
+      if (!params.destinationWallets) params.destinationWallets = coinbaseConfig?.destinationWallets || [];
+      if (!params.defaultFiatCurrency && coinbaseConfig?.defaultFiatCurrency) params.defaultFiatCurrency = coinbaseConfig.defaultFiatCurrency;
+      if (!params.defaultAsset && coinbaseConfig?.defaultAsset) params.defaultAsset = coinbaseConfig.defaultAsset;
+      if (!params.defaultNetwork && coinbaseConfig?.defaultNetwork) params.defaultNetwork = coinbaseConfig.defaultNetwork;
+      if (amountUsd) {
+        const amount = Number(amountUsd).toFixed(2);
+        params.defaultAmount = amount;
+        params.presetFiatAmounts = Array.isArray(params.presetFiatAmounts)
+          ? Array.from(new Set([...params.presetFiatAmounts, amount]))
+          : [amount];
+      }
+      if (email) params.email = email;
+      return params;
+    }
+
+    async function openCoinbaseOnramp() {
+      if (coinbaseLoading) return;
+      coinbaseLoading = true;
+      clearCoinbaseError();
+
+      try {
+        const ready = await ensureCoinbaseReady();
+        if (!ready) return;
+
+        const { total } = computeTotals();
+        const amount = Math.max(0, Number(total || 0));
+        const email = (emailInput.value || '').trim();
+
+        const params = buildCoinbaseWidgetParameters(amount, email);
+        const onSuccess = (event) => {
+          coinbaseSessionId = event?.session?.id || event?.sessionId || null;
+          coinbaseSucceeded = Boolean(coinbaseSessionId);
+          if (confirmPaidCoinbase) confirmPaidCoinbase.checked = coinbaseSucceeded;
+          setCoinbaseStatus('Coinbase payment recorded. Click Submit Order to finish.');
+          clearCoinbaseError();
+          checkFormValidity();
+        };
+        const onExit = (event) => {
+          if (!coinbaseSessionId) {
+            setCoinbaseStatus('Coinbase Onramp closed before completion.', { isError: true });
+          }
+        };
+
+        if (window.CoinbaseOnramp?.init) {
+          const instance = window.CoinbaseOnramp.init({
+            appId: coinbaseConfig.appId,
+            experience: coinbaseConfig.experience || 'popup',
+            widgetParameters: params,
+            onSuccess,
+            onExit,
+            onEvent: () => {},
+          });
+          instance.open();
+        } else if (typeof window.CoinbaseOnramp === 'function' && window.CoinbaseOnramp.open) {
+          window.CoinbaseOnramp.open({
+            appId: coinbaseConfig.appId,
+            experience: coinbaseConfig.experience || 'popup',
+            widgetParameters: params,
+            onSuccess,
+            onExit,
+          });
+        } else if (typeof window.CoinbaseOnramp === 'function') {
+          window.CoinbaseOnramp({
+            appId: coinbaseConfig.appId,
+            experience: coinbaseConfig.experience || 'popup',
+            widgetParameters: params,
+            onSuccess,
+            onExit,
+          });
+        } else {
+          throw new Error('Coinbase Onramp SDK not available.');
+        }
+        setCoinbaseStatus('Coinbase Onramp opened in a new window.');
+      } catch (err) {
+        showCoinbaseError(err?.message || 'Failed to open Coinbase Onramp.');
+        setCoinbaseStatus('Coinbase Onramp failed to open.', { isError: true });
+      } finally {
+        coinbaseLoading = false;
+      }
+    }
     // ---- /Venmo helpers ----
 
     // Update floating bar
@@ -430,6 +639,14 @@
       if (payVenmo) payVenmo.classList.toggle('hidden', method !== 'venmo');
       if (payPayPal) payPayPal.classList.toggle('hidden', method !== 'paypal');
       if (payBitcoin) payBitcoin.classList.toggle('hidden', method !== 'bitcoin');
+      if (payCoinbase) payCoinbase.classList.toggle('hidden', method !== 'coinbase');
+
+      if (method === 'coinbase') {
+        ensureCoinbaseReady().catch(() => {});
+      } else {
+        clearCoinbaseError();
+        if (coinbaseStatus) setCoinbaseStatus('Coinbase Onramp not started.');
+      }
 
       const { total } = computeTotals();
       renderPayPalButton(total); // re-render on switch
@@ -550,6 +767,7 @@
       sessionStorage.removeItem('draftOrderId'); // next cart gets a fresh id
       // keep pendingOrderNote so user can still pay the prior order via QR if needed
       syncCartStorage();
+      resetCoinbaseState();
     }
 
     // ================== Validation & Submit ==================
@@ -574,11 +792,13 @@
       // Checkbox confirmations
       const venmoPaid = !!(confirmPaidVenmo && confirmPaidVenmo.checked);
       const btcPaid = !!(confirmPaidBtc && confirmPaidBtc.checked);
+      const coinbasePaid = !!(confirmPaidCoinbase && confirmPaidCoinbase.checked && coinbaseSessionId);
 
       // Individual allows per method
       const venmoAllow = isFormFilledAndValid && isCartNotEmpty && venmoPaid;
       const btcTxOk = (btcTxIdInput && btcTxIdInput.value.trim().length >= 8);
       const btcAllow = isFormFilledAndValid && isCartNotEmpty && btcTxOk && btcPaid;
+      const coinbaseAllow = isFormFilledAndValid && isCartNotEmpty && coinbasePaid;
 
       // Toggle buttons per method
       const setBtnState = (btn, allow) => {
@@ -593,6 +813,7 @@
       };
       setBtnState(submitButtonVenmo, venmoAllow);
       setBtnState(submitButtonBtc, btcAllow);
+      setBtnState(submitButtonCoinbase, coinbaseAllow);
 
       // Animate the entire payment section (wrapper) when basic form fields are valid
       if (paymentMethodsSection) {
@@ -627,6 +848,7 @@
         await updateVenmoQr();
         // Clear draft so the next cart reserves a fresh order ID
         sessionStorage.removeItem('draftOrderId');
+        resetCoinbaseState();
 
         // Clear cart after successful order
         cart = {};
@@ -901,6 +1123,13 @@
         });
       }
 
+      if (openCoinbaseButton) {
+        openCoinbaseButton.addEventListener('click', (event) => {
+          event.preventDefault();
+          openCoinbaseOnramp();
+        });
+      }
+
       function openVenmoWindow() {
         if (!latestVenmoUrl) return;
         const win = window.open(latestVenmoUrl, '_blank');
@@ -983,6 +1212,8 @@
         const activeBtn = getActiveSubmitButton();
         if (!activeBtn || activeBtn.disabled || Object.keys(cart).length === 0) return;
 
+        const totalsSnapshot = computeTotals();
+        const amountUsd = Math.max(0, Number(totalsSnapshot.total || 0));
         const itemsForCloudFunction = Object.values(cart).map(i => ({ id: i.id, quantity: i.quantity }));
         const contactInfo = {
           fullName: fullNameInput.value.trim(),
@@ -1006,6 +1237,28 @@
         } else if (paymentMethod === 'venmo') {
           paymentMeta.venmoUser = VENMO_USERNAME;
           paymentMeta.note = getPendingOrderNote();
+        } else if (paymentMethod === 'coinbase') {
+          if (!coinbaseSessionId) {
+            showCoinbaseError('Please complete the Coinbase Onramp payment before submitting.');
+            setCoinbaseStatus('Coinbase Onramp incomplete.', { isError: true });
+            restoreButtonState();
+            return;
+          }
+
+          paymentMeta.coinbase = {
+            sessionId: coinbaseSessionId,
+            environment: coinbaseConfig?.environment || null,
+            appId: coinbaseConfig?.appId || null,
+            amountUsd: amountUsd,
+          };
+          if (coinbaseConfig?.destinationWallets) {
+            paymentMeta.coinbase.destinationWallets = coinbaseConfig.destinationWallets;
+          }
+          if (coinbaseConfig?.clientApiKey) {
+            paymentMeta.coinbase.clientApiKey = coinbaseConfig.clientApiKey;
+          }
+          paymentMeta.coinbase.defaultFiatCurrency = coinbaseConfig?.defaultFiatCurrency || 'USD';
+          transactionNumber = coinbaseSessionId;
         }
 
         const orderPayload = {
@@ -1043,6 +1296,7 @@
       // Payment confirmation checkboxes
       if (confirmPaidVenmo) confirmPaidVenmo.addEventListener('change', checkFormValidity);
       if (confirmPaidBtc) confirmPaidBtc.addEventListener('change', checkFormValidity);
+      if (confirmPaidCoinbase) confirmPaidCoinbase.addEventListener('change', checkFormValidity);
 
       // Smooth scroll
       const scrollToProducts = () => peptidesSection && peptidesSection.scrollIntoView({ behavior: 'smooth' });
@@ -1082,6 +1336,7 @@
       updateTotalCost();
       checkFormValidity();
       updateVenmoQr(); // initializes QR and reserves a new order ID
+      resetCoinbaseState();
     });
     // FAQ accordion
     document.addEventListener('DOMContentLoaded', () => {
