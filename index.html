@@ -99,110 +99,196 @@
     <div id="mainContent" class="flex-grow flex flex-col w-full px-4 transition-all z-10">
       <div class="sticky top-0 z-40">
         <nav id="main-nav"
-          class="bg-white shadow-md p-4 w-full flex flex-row md:flex-row justify-between items-center h-auto md:h-16 text-primary relative z-40 rounded-xl mb-4">
-          <div class="flex items-center w-auto md:w-auto">
-            <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG"
-              alt="Company Logo" class="h-10 sm:h-12 transform scale-150 origin-left">
+          class="bg-white shadow-md p-4 w-full flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-primary relative z-40 rounded-xl mb-4">
+          <div class="flex items-center justify-start">
+            <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
+              alt="Company Logo" class="h-8 sm:h-8">
           </div>
-          <div class="flex items-center space-x-2 relative w-auto md:w-auto">
-            <div id="search-container" class="flex-grow flex justify-center w-auto md:w-auto">
-              <input id="product-search" type="text" placeholder="Search products..."
-                class="w-full md:w-64 px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all"
-                aria-label="Product search">
-            </div>
+          <div class="flex items-center gap-4 uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold">
+            <a href="#shop" data-route-link="shop"
+              class="text-gray-600 border-b-2 border-transparent pb-1 transition-colors duration-200">Shop</a>
+            <a href="#coa" data-route-link="coa"
+              class="text-gray-600 border-b-2 border-transparent pb-1 transition-colors duration-200">COA</a>
+            <a href="#faq" data-route-link="faq"
+              class="text-gray-600 border-b-2 border-transparent pb-1 transition-colors duration-200">FAQ</a>
+          </div>
+          <div id="search-container" class="w-full md:w-auto flex justify-center md:justify-end">
+            <input id="product-search" type="text" placeholder="Search products..."
+              class="w-full md:w-64 px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 placeholder-gray-500 bg-white focus:outline-none focus:ring-2 focus:ring-primary-blue-light transition-all"
+              aria-label="Product search">
           </div>
         </nav>
       </div>
 
-      <!-- Hero Section -->
-      <section
-        class="hero-background flex flex-col md:flex-row items-center justify-start min-h-[60vh] md:min-h-[80vh] px-4 py-16 sm:px-8 text-white rounded-xl overflow-hidden mb-4 relative">
-        <div class="spline-container opacity-80">
-          <iframe src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
-            allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy"
-            style="pointer-events:none"></iframe>
-        </div>
-        <div class="relative max-w-2xl z-20 mx-auto md:mx-0 text-left md:text-left hero-text">
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4">
-            <span class="text-base sm:text-xl md:text-2xl font-bold block mb-1 text-primary-blue-dark">MIDWAY
-              GRAY</span>
-            The Balanced Source <br />for Peptides
-          </h1>
-          <p class="text-base sm:text-lg font-normal leading-relaxed mb-8">
-            In the middle gray space, we find the balance between access, quality, and price.
-          </p>
-          <!-- Rotating Learn More dial -->
-          <button id="learnMoreDial" aria-label="Shop peptides"
-            class="relative inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full group focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
-            <svg class="absolute inset-0 w-full h-full text-white opacity-90 group-hover:opacity-100 animate-spin-slow"
-              viewBox="0 0 250 250" width="250" height="250" xmlns="http://www.w3.org/2000/svg"
-              style="overflow: visible">
-              <defs>
-                <path id="dialCircle" d="M125,125 m-100,0 a100,100 0 1,1 200,0 a100,100 0 1,1 -200,0"
-                  pathLength="628" />
-              </defs>
-              <text font-size="20" fill="currentColor" style="letter-spacing:2px; text-rendering:geometricPrecision">
-                <textPath href="#dialCircle" startOffset="0" textLength="600" lengthAdjust="spacing">SHOP PEPTIDES •
-                  SHOP PEPTIDES •</textPath>
-              </text>
-            </svg>
-            <span
-              class="relative z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white/90 text-primary-blue group-hover:bg-white">
-              <i class="fa-solid fa-arrow-down"></i>
-            </span>
-          </button>
-        </div>
-        <div
-          class="relative z-10 mt-8 md:mt-0 w-full max-w-lg md:w-1/2 md:max-w-none md:absolute md:bottom-0 md:right-0">
-          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/hero_image.PNG"
-            alt="Midway Grays Research Image" class="w-full h-auto object-contain hidden md:block">
-          <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/mobile_hero.PNG"
-            alt="Midway Grays Research Image Mobile" class="w-full h-auto object-contain block md:hidden">
-        </div>
-      </section>
+      <div class="flex flex-col flex-grow">
+        <section id="shopPage" data-route-target="shop" class="flex flex-col flex-grow">
+          <!-- Hero Section -->
+          <section
+            class="hero-background flex flex-col md:flex-row items-center justify-start min-h-[60vh] md:min-h-[80vh] px-4 py-16 sm:px-8 text-white rounded-xl overflow-hidden mb-4 relative">
+            <div class="spline-container opacity-80">
+              <iframe src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
+                allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy"
+                style="pointer-events:none"></iframe>
+            </div>
+            <div class="relative max-w-2xl z-20 mx-auto md:mx-0 text-left md:text-left hero-text">
+              <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4">
+                <span class="text-base sm:text-xl md:text-2xl font-bold block mb-1 text-primary-blue-dark">MIDWAY
+                  GRAY</span>
+                The Balanced Source <br />for Peptides
+              </h1>
+              <p class="text-base sm:text-lg font-normal leading-relaxed mb-8">
+                In the middle gray space, we find the balance between access, quality, and price.
+              </p>
+              <!-- Rotating Learn More dial -->
+              <button id="learnMoreDial" aria-label="Shop peptides"
+                class="relative inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full group focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
+                <svg class="absolute inset-0 w-full h-full text-white opacity-90 group-hover:opacity-100 animate-spin-slow"
+                  viewBox="0 0 250 250" width="250" height="250" xmlns="http://www.w3.org/2000/svg"
+                  style="overflow: visible">
+                  <defs>
+                    <path id="dialCircle" d="M125,125 m-100,0 a100,100 0 1,1 200,0 a100,100 0 1,1 -200,0"
+                      pathLength="628" />
+                  </defs>
+                  <text font-size="20" fill="currentColor" style="letter-spacing:2px; text-rendering:geometricPrecision">
+                    <textPath href="#dialCircle" startOffset="0" textLength="600" lengthAdjust="spacing">SHOP PEPTIDES •
+                      SHOP PEPTIDES •</textPath>
+                  </text>
+                </svg>
+                <span
+                  class="relative z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white/90 text-primary-blue group-hover:bg-white">
+                  <i class="fa-solid fa-arrow-down"></i>
+                </span>
+              </button>
+            </div>
+            <div
+              class="relative z-10 mt-8 md:mt-0 w-full max-w-lg md:w-1/2 md:max-w-none md:absolute md:bottom-0 md:right-0">
+              <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/hero_image.PNG"
+                alt="Midway Grays Research Image" class="w-full h-auto object-contain hidden md:block">
+              <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/mobile_hero.PNG"
+                alt="Midway Grays Research Image Mobile" class="w-full h-auto object-contain block md:hidden">
+            </div>
+          </section>
 
-      <!-- Product Grid -->
-      <div id="peptidesSection" class="mt-8 p-6 z-10">
-        <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">PEPTIDES</h2>
-        <main id="productGrid"
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 flex-grow pb-8"></main>
-      </div>
+          <!-- Product Grid -->
+          <div id="peptidesSection" class="mt-8 p-6 z-10">
+            <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">PEPTIDES</h2>
+            <main id="productGrid"
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 flex-grow pb-8"></main>
+          </div>
 
-      <!-- FAQ Section -->
-      <div class="w-full mx-auto mt-8 px-4 sm:px-8">
-        <h2 class="text-4xl font-extrabold text-gray-800 mb-6 text-left">FAQ</h2>
-        <div class="faq-item">
-          <div class="faq-question">
-            <span>Do You Do Testing?</span>
-            <span class="faq-icon">+</span>
-          </div>
-          <div class="faq-answer">
-            <p>At Midway Grays, our goal is to keep prices fair without cutting corners on quality. While we don’t run
-              in-house testing, we rely on manufacturer results and Certificates of Analysis (COAs) verified through
-              Janoshik.</p>
-            <p>We only work with vendors who have years of proven consistency and whose products have been spot-checked
-              by independent labs. Whenever third-party blind testing is available, we use it to add another layer of
-              reassurance.</p>
-            <p>Think of us as the “middle man” who filters for reliability—making sure you get trusted products without
-              unnecessary markups.</p>
-          </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-question">
-            <span>Why Are Your Prices So Low?</span>
-            <span class="faq-icon">+</span>
-          </div>
-          <div class="faq-answer">
-            <p>Simple—I keep my costs down and don’t mark things up just to pad margins. It’s just me running Midway
-              Grays, no big overhead or fancy marketing.</p>
-          </div>
-        </div>
-      </div>
+          <section class="mt-4 mb-12 px-4 sm:px-8">
+            <div class="bg-white/80 backdrop-blur rounded-2xl shadow-lg border border-gray-200 p-6 sm:p-8">
+              <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">Didn't find what you were looking for?</h2>
+              <p class="text-gray-600 mb-6">No worries! Go check out our friends for more great deals!</p>
+              <div class="grid gap-6 md:grid-cols-2">
+                <a href="https://midwestpeptide.com/" target="_blank" rel="noopener"
+                  class="group bg-gray-50 border border-gray-200 rounded-3xl shadow-sm overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-lg">
+                  <div class="grid grid-cols-1 sm:grid-cols-5 items-stretch">
+                    <div class="sm:col-span-2 flex flex-col justify-center bg-slate-900/85 text-white p-6 sm:p-8 space-y-3">
+                      <span class="text-xs uppercase tracking-[0.35em] text-slate-300">Featured partner</span>
+                      <h3 class="text-2xl font-semibold">Midwest Peptide</h3>
+                      <p class="text-sm text-slate-200">Tap to explore their newest research-grade releases.</p>
+                      <span class="inline-flex items-center gap-2 text-sm font-semibold text-primary-blue">Visit Site <span aria-hidden="true">→</span></span>
+                    </div>
+                    <div class="sm:col-span-3 aspect-[4/3] sm:aspect-auto bg-cover bg-top"
+                      style="background-image:url('https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/midwest.png');"></div>
+                  </div>
+                </a>
 
-      <!-- Fallback Message -->
-      <div id="fallbackMessage" class="hidden text-center p-8 z-10">
-        <h3 class="text-2xl font-bold text-gray-800 mb-2">Site is broken.</h3>
-        <p class="text-gray-600">Please come back later.</p>
+                <a href="https://middlemanpeptides.com/" target="_blank" rel="noopener"
+                  class="group bg-gray-50 border border-gray-200 rounded-3xl shadow-sm overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-lg">
+                  <div class="grid grid-cols-1 sm:grid-cols-5 items-stretch">
+                    <div class="sm:col-span-2 flex flex-col justify-center bg-slate-900/85 text-white p-6 sm:p-8 space-y-3">
+                      <span class="text-xs uppercase tracking-[0.35em] text-slate-300">Featured partner</span>
+                      <h3 class="text-2xl font-semibold">Middleman Peptides</h3>
+                      <p class="text-sm text-slate-200">Browse their 99% purity lineup and seasonal deals.</p>
+                      <span class="inline-flex items-center gap-2 text-sm font-semibold text-primary-blue">Visit Site <span aria-hidden="true">→</span></span>
+                    </div>
+                    <div class="sm:col-span-3 aspect-[4/3] sm:aspect-auto bg-cover bg-top"
+                      style="background-image:url('https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/middleman.png');"></div>
+                  </div>
+                </a>
+
+                <a href="https://ggpeptides.com/" target="_blank" rel="noopener"
+                  class="group bg-gray-50 border border-gray-200 rounded-3xl shadow-sm overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-lg">
+                  <div class="grid grid-cols-1 sm:grid-cols-5 items-stretch">
+                    <div class="sm:col-span-2 flex flex-col justify-center bg-slate-900/85 text-white p-6 sm:p-8 space-y-3">
+                      <span class="text-xs uppercase tracking-[0.35em] text-slate-300">Featured partner</span>
+                      <h3 class="text-2xl font-semibold">GG Peptides</h3>
+                      <p class="text-sm text-slate-200">Premium-grade research compounds with fast shipping.</p>
+                      <span class="inline-flex items-center gap-2 text-sm font-semibold text-primary-blue">Visit Site <span aria-hidden="true">→</span></span>
+                    </div>
+                    <div class="sm:col-span-3 aspect-[4/3] sm:aspect-auto bg-cover bg-top"
+                      style="background-image:url('https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/gg.png');"></div>
+                  </div>
+                </a>
+
+                <a href="https://orbitrexpeptide.com/" target="_blank" rel="noopener"
+                  class="group bg-gray-50 border border-gray-200 rounded-3xl shadow-sm overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-lg">
+                  <div class="grid grid-cols-1 sm:grid-cols-5 items-stretch">
+                    <div class="sm:col-span-2 flex flex-col justify-center bg-slate-900/85 text-white p-6 sm:p-8 space-y-3">
+                      <span class="text-xs uppercase tracking-[0.35em] text-slate-300">Featured partner</span>
+                      <h3 class="text-2xl font-semibold">Orbitrex Peptide</h3>
+                      <p class="text-sm text-slate-200">Curated specialty peptides with third-party COAs.</p>
+                      <span class="inline-flex items-center gap-2 text-sm font-semibold text-primary-blue">Visit Site <span aria-hidden="true">→</span></span>
+                    </div>
+                    <div class="sm:col-span-3 aspect-[4/3] sm:aspect-auto bg-cover bg-top"
+                      style="background-image:url('https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/orbitrex.png');"></div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Fallback Message -->
+          <div id="fallbackMessage" class="hidden text-center p-8 z-10">
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Site is broken.</h3>
+            <p class="text-gray-600">Please come back later.</p>
+          </div>
+        </section>
+
+        <section id="coaPage" data-route-target="coa" class="hidden flex flex-col flex-grow px-4 sm:px-8 py-10">
+          <div class="max-w-5xl w-full mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-10 border border-gray-200">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">Certificates of Analysis</h1>
+            <p class="text-gray-600 text-sm sm:text-base">Explore verified COAs for every peptide we carry. Select a
+              product below to open the laboratory documentation in a new tab.</p>
+            <div id="coaList" class="mt-6 space-y-4">
+              <p class="text-gray-500">Loading COAs...</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="faqPage" data-route-target="faq" class="hidden flex flex-col flex-grow px-4 sm:px-8 py-10">
+          <div class="max-w-4xl w-full mx-auto">
+            <h1 class="text-4xl font-bold text-gray-800 mb-6">Frequently Asked Questions</h1>
+            <p class="text-gray-600 mb-10 text-sm sm:text-base">Answers to the topics we hear about the most.</p>
+            <div class="space-y-6">
+              <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-6 py-5">
+                  <h2 class="text-xl font-semibold text-gray-800 mb-3">Do You Do Testing?</h2>
+                  <div class="space-y-4 text-gray-600 text-sm sm:text-base">
+                    <p>At Midway Grays, our goal is to keep prices fair without cutting corners on quality. While we
+                      don’t run in-house testing, we rely on manufacturer results and Certificates of Analysis (COAs)
+                      verified through Janoshik.</p>
+                    <p>We only work with vendors who have years of proven consistency and whose products have been
+                      spot-checked by independent labs. Whenever third-party blind testing is available, we use it to
+                      add another layer of reassurance.</p>
+                    <p>Think of us as the “middle man” who filters for reliability—making sure you get trusted products
+                      without unnecessary markups.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-6 py-5">
+                  <h2 class="text-xl font-semibold text-gray-800 mb-3">Why Are Your Prices So Low?</h2>
+                  <p class="text-gray-600 text-sm sm:text-base">Simple—I keep my costs down and don’t mark things up
+                    just to pad margins. It’s just me running Midway Grays, no big overhead or fancy marketing.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -213,8 +299,8 @@
           <!-- Brand -->
           <div>
             <div class="flex items-center space-x-3 mb-4">
-              <img src="https://raw.githubusercontent.com/coltonteefy/inventory/refs/heads/main/assets/MWG_LOGO_3.PNG"
-                alt="Midway Grays" class="h-16 sm:h-20">
+              <img src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
+                alt="Midway Grays" class="h-8 sm:h-8">
             </div>
             <p class="text-sm text-gray-100 mb-4">Balanced access, quality, and price.</p>
             <ul class="space-y-2 text-sm">
@@ -230,7 +316,7 @@
             <div class="h-0.5 w-16 bg-primary-blue mb-4"></div>
             <ul class="space-y-2">
               <li><a href="#peptidesSection" class="text-white hover:text-primary-blue-light">All Products</a></li>
-              <li><a href="#" class="text-white hover:text-primary-blue-light">COAs</a></li>
+              <li><a href="#coa" class="text-white hover:text-primary-blue-light">COAs</a></li>
               <li><a href="#" class="text-white hover:text-primary-blue-light">Contact</a></li>
             </ul>
           </div>
@@ -306,7 +392,7 @@
 
   <!-- ======================== Cart and Modals ======================== -->
   <button id="total-cost-button"
-    class="w-full py-4 bg-orange-500 text-white font-bold text-lg rounded-t-lg shadow-lg hover:bg-orange-600 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 flex justify-center items-center px-6">
+    class="hidden w-full py-4 bg-orange-500 text-white font-bold text-lg rounded-t-lg shadow-lg hover:bg-orange-600 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 flex justify-center items-center px-6">
     <i class="fas fa-shopping-cart mr-4 text-xl" aria-hidden="true"></i><span>View Cart: </span><span
       id="floating-total-cost">$0.00</span>
   </button>

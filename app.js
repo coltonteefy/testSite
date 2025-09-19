@@ -22,6 +22,7 @@
     let getCoinbaseOnrampConfigFn;
     const PRODUCTS_COLLECTION_PATH = 'inventory';
     const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
+    const DEFAULT_ROUTE = 'shop';
     let productData = {};
 
     async function initFirebaseAndListeners() {
@@ -52,25 +53,33 @@
                 querySnapshot.forEach((doc) => { products[doc.id] = doc.data(); });
                 productData = products;
                 renderProducts(productData);
+                renderCoaList(productData);
                 ageGate.classList.add('hidden');
                 pageContainer.classList.remove('hidden');
+                if (totalCostButton) totalCostButton.classList.remove('hidden');
               } else {
                 productGrid.innerHTML = '';
+                renderCoaList({});
                 fallbackMessage.classList.remove('hidden');
                 ageGate.classList.add('hidden');
                 pageContainer.classList.remove('hidden');
+                if (totalCostButton) totalCostButton.classList.remove('hidden');
               }
             }, (error) => {
               fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="text-2xl font-bold text-gray-800 mb-2">Connection Error!</h3><p class="text-gray-600">Could not load products. (Error: ${error.message})</p></div>`;
               fallbackMessage.classList.remove('hidden');
               ageGate.classList.add('hidden');
               pageContainer.classList.remove('hidden');
+              renderCoaList({});
+              if (totalCostButton) totalCostButton.classList.remove('hidden');
             });
           } else {
             fallbackMessage.innerHTML = `<div class="text-center p-8"><h3 class="2xl font-bold text-gray-800 mb-2">Authentication Failed!</h3><p class="text-gray-600">Could not authenticate user.</p></div>`;
             fallbackMessage.classList.remove('hidden');
             ageGate.classList.add('hidden');
             pageContainer.classList.remove('hidden');
+            renderCoaList({});
+            if (totalCostButton) totalCostButton.classList.remove('hidden');
           }
         });
       } catch (error) {
@@ -78,6 +87,8 @@
         fallbackMessage.classList.remove('hidden');
         ageGate.classList.add('hidden');
         pageContainer.classList.remove('hidden');
+        renderCoaList({});
+        if (totalCostButton) totalCostButton.classList.remove('hidden');
       }
     }
 
@@ -91,6 +102,13 @@
     const pageContainer = document.getElementById('pageContainer');
     const productGrid = document.getElementById('productGrid');
     const productSearchInput = document.getElementById('product-search');
+    const routeSections = {
+      shop: document.querySelector('[data-route-target="shop"]'),
+      coa: document.querySelector('[data-route-target="coa"]'),
+      faq: document.querySelector('[data-route-target="faq"]'),
+    };
+    const routeLinks = Array.from(document.querySelectorAll('[data-route-link]'));
+    const coaList = document.getElementById('coaList');
     const mainNav = document.getElementById('main-nav');
     const totalCostButton = document.getElementById('total-cost-button');
     const floatingTotalCostElement = document.getElementById('floating-total-cost');
@@ -873,19 +891,13 @@
         const priceValue = (product.sellPricePerVial !== undefined) ? product.sellPricePerVial : product.price;
         const priceDisplay = (typeof priceValue === 'number') ? `$${priceValue.toFixed(2)}` : 'Price N/A';
 
-        const coaButtonDisabled = !product.coa;
-        const coaButtonClasses = coaButtonDisabled
-          ? 'bg-transparent border-2 border-gray-400 text-gray-400 cursor-not-allowed'
-          : 'bg-transparent border-2 border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white';
-
         let buttonsHtml;
         if (isOutOfStock) {
           buttonsHtml = `<div class="w-full mt-4"><button class="w-full bg-gray-400 text-white font-bold py-2 rounded-lg cursor-not-allowed" disabled>Out of Stock</button></div>`;
         } else {
           buttonsHtml = `
-            <div class="flex justify-between items-center w-full mt-4">
-              <button class="coaBtn ${coaButtonClasses} font-bold py-2 px-4 rounded-lg transition-colors duration-300 flex-1 flex items-center justify-center space-x-2 mr-2" data-coa-url="${product.coa || ''}" ${coaButtonDisabled ? 'disabled' : ''}><i class="fa-solid fa-file-invoice"></i><span>COA</span></button>
-              <button class="addToCartBtn bg-primary-blue text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-blue-dark transition-colors flex-1 flex items-center justify-center space-x-2 ml-2" data-product-id="${key}"><i class="fa-solid fa-plus"></i><span>Add</span></button>
+            <div class="w-full mt-4">
+              <button class="addToCartBtn w-full bg-primary-blue text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-blue-dark transition-colors flex items-center justify-center space-x-2" data-product-id="${key}"><i class="fa-solid fa-plus"></i><span>Add</span></button>
             </div>
           `;
         }
@@ -936,6 +948,81 @@
       });
     };
 
+    const renderCoaList = (productsToRender) => {
+      if (!coaList) return;
+      coaList.innerHTML = '';
+      const entries = Object.values(productsToRender || {}).filter(product => product && product.coa);
+      if (entries.length === 0) {
+        coaList.innerHTML = '<p class="text-gray-500">COAs will appear here as soon as they are available.</p>';
+        return;
+      }
+
+      entries.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      entries.forEach((product) => {
+        const name = product.name || 'Unnamed Product';
+        const metaBits = [];
+        if (product.totalVialWeight) metaBits.push(`${product.totalVialWeight}mg`);
+        if (product.manufacturer) metaBits.push(product.manufacturer);
+        if (product.vendorName) metaBits.push(product.vendorName);
+        const metaText = metaBits.length ? `<p class="text-sm text-gray-500">${metaBits.join(' • ')}</p>` : '';
+
+        const item = document.createElement('div');
+        item.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-gray-50 rounded-xl border border-gray-200';
+        item.innerHTML = `
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800">${name}</h3>
+            ${metaText}
+          </div>
+          <div class="flex items-center gap-3">
+            <a href="${product.coa}" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white transition-colors">
+              <i class="fa-solid fa-file-invoice"></i><span>View COA</span>
+            </a>
+          </div>
+        `;
+        coaList.appendChild(item);
+      });
+    };
+
+    const setRoute = (route) => {
+      const normalizedRoute = routeSections[route] ? route : DEFAULT_ROUTE;
+      Object.entries(routeSections).forEach(([key, section]) => {
+        if (!section) return;
+        if (key === normalizedRoute) section.classList.remove('hidden');
+        else section.classList.add('hidden');
+      });
+
+      routeLinks.forEach((link) => {
+        const linkRoute = link.dataset.routeLink;
+        const isActive = linkRoute === normalizedRoute;
+        link.classList.toggle('text-primary-blue', isActive);
+        link.classList.toggle('border-primary-blue', isActive);
+        link.classList.toggle('text-gray-600', !isActive);
+        link.classList.toggle('border-transparent', !isActive);
+        link.setAttribute('aria-current', isActive ? 'page' : 'false');
+      });
+
+    };
+
+    const syncRouteFromHash = () => {
+      const rawRoute = window.location.hash.replace('#', '');
+      if (!rawRoute) {
+        setRoute(DEFAULT_ROUTE);
+        return;
+      }
+      setRoute(rawRoute);
+    };
+
+    const ensureRoute = (route) => {
+      const currentRoute = window.location.hash.replace('#', '') || DEFAULT_ROUTE;
+      if (currentRoute === route) {
+        setRoute(route);
+        return;
+      }
+      window.location.hash = `#${route}`;
+    };
+
     // ================== Event Listeners ==================
     function attachEventListeners() {
       // Age Gate
@@ -952,6 +1039,22 @@
         initFirebaseAndListeners();
       }
 
+      routeLinks.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          const targetRoute = link.dataset.routeLink;
+          if (!targetRoute) return;
+          const currentRoute = window.location.hash.replace('#', '');
+          if (currentRoute === targetRoute) {
+            setRoute(targetRoute);
+          } else {
+            window.location.hash = `#${targetRoute}`;
+          }
+        });
+      });
+      window.addEventListener('hashchange', syncRouteFromHash);
+      syncRouteFromHash();
+
       // Navigation
       window.addEventListener('scroll', () => {
         if (window.scrollY > 0) mainNav.classList.add('sticky-scrolled');
@@ -959,16 +1062,20 @@
       });
 
       // Search
-      productSearchInput.addEventListener('input', (event) => {
-        const searchTerm = event.target.value.toLowerCase();
-        if (!searchTerm) return renderProducts(productData);
-        const filtered = Object.fromEntries(
-          Object.entries(productData).filter(([_, p]) => (p.name || '').toLowerCase().includes(searchTerm))
-        );
-        renderProducts(filtered);
-      });
+      if (productSearchInput) {
+        productSearchInput.addEventListener('focus', () => ensureRoute('shop'));
+        productSearchInput.addEventListener('input', (event) => {
+          ensureRoute('shop');
+          const searchTerm = event.target.value.toLowerCase();
+          if (!searchTerm) return renderProducts(productData);
+          const filtered = Object.fromEntries(
+            Object.entries(productData).filter(([_, p]) => (p.name || '').toLowerCase().includes(searchTerm))
+          );
+          renderProducts(filtered);
+        });
+      }
 
-      // Add to Cart / COA
+      // Add to Cart
       productGrid.addEventListener('click', (e) => {
         const target = e.target.closest('button');
         if (!target) return;
@@ -990,9 +1097,6 @@
             renderOrderSummary();
             totalCostButton.classList.add('is-visible');
           }
-        } else if (target.classList.contains('coaBtn')) {
-          const coaUrl = target.dataset.coaUrl;
-          if (coaUrl) window.open(coaUrl, '_blank');
         }
       });
 
@@ -1323,25 +1427,4 @@
       updateVenmoQr(); // initializes QR and reserves a new order ID
       resetCoinbaseState();
     });
-    // FAQ accordion
-    document.addEventListener('DOMContentLoaded', () => {
-      const faqItems = document.querySelectorAll('.faq-item');
-      faqItems.forEach(item => {
-        const question = item.querySelector('.faq-question');
-        const answer = item.querySelector('.faq-answer');
-        question.addEventListener('click', () => {
-          const isActive = question.classList.contains('active');
-          faqItems.forEach(other => {
-            const q = other.querySelector('.faq-question');
-            const a = other.querySelector('.faq-answer');
-            q.classList.remove('active'); a.style.maxHeight = '0'; a.style.paddingTop = '0'; a.style.paddingBottom = '0';
-          });
-          if (!isActive) {
-            question.classList.add('active');
-            answer.style.maxHeight = '9999px';
-            answer.style.paddingTop = '1.5rem';
-            answer.style.paddingBottom = '1.5rem';
-          }
-        });
-      });
-    });
+    // FAQ content now static; no accordion logic required
