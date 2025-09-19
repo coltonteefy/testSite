@@ -423,10 +423,6 @@
 
               <button type="button"
                 class="pay-method-btn flex-1 px-4 py-3 text-sm font-semibold text-center bg-white text-gray-700"
-                data-method="coinbase" aria-pressed="false">Coinbase</button>
-
-              <button type="button"
-                class="pay-method-btn flex-1 px-4 py-3 text-sm font-semibold text-center bg-white text-gray-700"
                 data-method="bitcoin" aria-pressed="false">Bitcoin</button>
 
             </div>
@@ -485,36 +481,6 @@
                 </span>
               </button>
             </div>
-          </div>
-
-          <!-- Coinbase Onramp section -->
-          <div id="pay-coinbase" class="mt-4 hidden">
-            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
-              <h3 class="text-lg font-semibold text-gray-800">Pay with Coinbase Onramp</h3>
-              <p class="text-sm text-gray-700 mt-2">Launch Coinbase Onramp to pay with debit, ACH, or card and deliver USDC to our Base address.</p>
-              <p class="text-xs text-gray-500 mt-1">We’ll prefill your order total and email so checkout goes faster.</p>
-              <div class="mt-4 flex flex-wrap gap-3">
-                <button id="open-coinbase-onramp" type="button"
-                  class="inline-flex items-center px-4 py-2 bg-[#0451f3] text-white font-semibold rounded-lg hover:bg-[#023ac8] transition-colors">
-                  Launch Coinbase Onramp
-                </button>
-              </div>
-              <p id="coinbase-status" class="text-xs text-gray-500 mt-3">Coinbase Onramp not started.</p>
-              <p id="coinbase-errors" class="text-sm text-red-600 mt-2 hidden"></p>
-            </div>
-            <div class="flex items-center mt-6">
-              <input id="confirm-paid-coinbase" type="checkbox" class="mr-2 h-4 w-4">
-              <label for="confirm-paid-coinbase" class="text-sm text-gray-700 select-none">I completed the Coinbase Onramp purchase</label>
-            </div>
-            <button id="submit-button" type="submit"
-              class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
-              <span id="button-content" class="flex items-center justify-center">
-                <span id="button-text">Submit Order</span>
-                <span id="button-loader" class="hidden ml-2">
-                  <div class="button-loader"></div>
-                </span>
-              </span>
-            </button>
           </div>
 
           <!-- Bitcoin section -->
