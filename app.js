@@ -176,6 +176,7 @@
     // Payment method DOM
     const paymentMethodsWrap = document.getElementById('payment-methods');
     const paymentMethodsSection = document.querySelector('.payment-methods-section');
+    const paymentPanelsWrapper = document.getElementById('payment-panels');
     const payPayPal = document.getElementById('pay-paypal');
     const payVenmo = document.getElementById('pay-venmo');
     const payBitcoin = document.getElementById('pay-bitcoin');
@@ -392,6 +393,7 @@
       }
       latestVenmoUrl = venmoUrl;
       cartQrCaption.textContent = `${note} — $${amount}`;
+      if (paymentPanelsWrapper) requestAnimationFrame(updatePaymentPanelHeight);
     }
 
     function setCoinbaseStatus(message, { isError = false } = {}) {
@@ -626,6 +628,54 @@
       }).render(paypalContainer);
     }
 
+    function withTemporaryPanelVisibility(panel, callback) {
+      if (!panel) return 0;
+      const wasHidden = panel.classList.contains('hidden');
+      if (!wasHidden) return callback(panel);
+
+      const previous = {
+        position: panel.style.position,
+        visibility: panel.style.visibility,
+        display: panel.style.display,
+        pointerEvents: panel.style.pointerEvents,
+        top: panel.style.top,
+        left: panel.style.left,
+      };
+
+      panel.classList.remove('hidden');
+      panel.style.position = 'absolute';
+      panel.style.visibility = 'hidden';
+      panel.style.display = 'block';
+      panel.style.pointerEvents = 'none';
+      panel.style.top = '-99999px';
+      panel.style.left = '-99999px';
+
+      const result = callback(panel);
+
+      panel.classList.add('hidden');
+      panel.style.position = previous.position || '';
+      panel.style.visibility = previous.visibility || '';
+      panel.style.display = previous.display || '';
+      panel.style.pointerEvents = previous.pointerEvents || '';
+      panel.style.top = previous.top || '';
+      panel.style.left = previous.left || '';
+
+      return result;
+    }
+
+    function measurePanelHeight(panel) {
+      if (!panel) return 0;
+      return withTemporaryPanelVisibility(panel, (el) => el.offsetHeight);
+    }
+
+    function updatePaymentPanelHeight() {
+      if (!paymentPanelsWrapper) return;
+      const heights = [payVenmo, payBitcoin, payCoinbase].map(measurePanelHeight);
+      const maxHeight = heights.reduce((max, height) => Math.max(max, height || 0), 0);
+      if (maxHeight > 0) paymentPanelsWrapper.style.minHeight = `${Math.ceil(maxHeight)}px`;
+      else paymentPanelsWrapper.style.minHeight = '';
+    }
+
     // Toggle helper
     function setPaymentMethod(method) {
       selectedPayment = method;
@@ -643,6 +693,8 @@
       if (payPayPal) payPayPal.classList.toggle('hidden', method !== 'paypal');
       if (payBitcoin) payBitcoin.classList.toggle('hidden', method !== 'bitcoin');
       if (payCoinbase) payCoinbase.classList.toggle('hidden', method !== 'coinbase');
+
+      if (paymentPanelsWrapper) requestAnimationFrame(updatePaymentPanelHeight);
 
       if (method === 'coinbase') {
         ensureCoinbaseReady().catch(() => {});
@@ -1201,6 +1253,10 @@
         });
       }
 
+      if (cartQrImg) {
+        cartQrImg.addEventListener('load', () => requestAnimationFrame(updatePaymentPanelHeight));
+      }
+
       // Copy BTC address
       if (copyBtcBtn && btcAddressEl) {
         copyBtcBtn.addEventListener('click', async () => {
@@ -1405,7 +1461,18 @@
       // Default method
       setPaymentMethod('venmo');
       updateAutoFreeShippingPromo({ skipRender: true });
+      updatePaymentPanelHeight();
     }
+
+    let resizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (!paymentPanelsWrapper) return;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = null;
+        updatePaymentPanelHeight();
+      });
+    });
 
     // Init
     window.addEventListener('load', () => {

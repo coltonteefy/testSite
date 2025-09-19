@@ -131,6 +131,14 @@ body {
   pointer-events: auto;
 }
 
+#payment-panels {
+  transition: min-height .3s ease;
+}
+
+.payment-panel {
+  width: 100%;
+}
+
 .modal-content-scrollable {
   max-height: 80vh;
   overflow-y: auto;

@@ -521,40 +521,73 @@
               order.</p>
           </div> -->
 
-          <!-- Venmo section -->
-          <div id="pay-venmo" class="mt-4">
-            <div class="max-w-xl w-full bg-yellow-50 border border-yellow-200 text-yellow-800 p-6 rounded-2xl mt-10">
-              <div class="flex items-start">
-                <div class="flex-shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none"
-                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                </div>
-                <div class="ml-3">
-                  <h3 class="text-lg leading-6 font-bold">Important Notice</h3>
-                  <div class="mt-2 text-sm">
-                    <p>Please submit your order once you make payment via Venmo link. </p>
-
+          <div id="payment-panels" class="relative mt-4">
+            <!-- Venmo section -->
+            <div id="pay-venmo" class="payment-panel">
+              <div class="max-w-xl w-full bg-yellow-50 border border-yellow-200 text-yellow-800 p-6 rounded-2xl mt-10">
+                <div class="flex items-start">
+                  <div class="flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none"
+                      viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
                   </div>
-                  <p class="text-gray-700 font-semibold mb-2 mt-3">SCAN or CLICK the QR code to make payment:</p>
-                  <a id="cart-qr-link" href="#" target="_blank" rel="noopener">
-                    <img id="cart-qr-img" src="" alt="Venmo QR" class="mx-auto rounded-lg border border-gray-200"
-                      width="160" height="160" loading="lazy">
-                  </a>
-                  <p id="cart-qr-caption" class="text-xs text-gray-500 mt-1"></p>
-                  <div class="mt-3 flex justify-center">
-                    <a id="open-venmo-button" href="#" target="_blank" rel="noopener"
-                      class="inline-flex items-center bg-primary-blue text-white font-semibold py-2 px-4 rounded-lg hover:bg-primary-blue-dark transition-colors">
-                      Open Venmo
+                  <div class="ml-3">
+                    <h3 class="text-lg leading-6 font-bold">Important Notice</h3>
+                    <div class="mt-2 text-sm">
+                      <p>Please submit your order once you make payment via Venmo link. </p>
+                    </div>
+                    <p class="text-gray-700 font-semibold mb-2 mt-3">SCAN or CLICK the QR code to make payment:</p>
+                    <a id="cart-qr-link" href="#" target="_blank" rel="noopener">
+                      <img id="cart-qr-img" src="" alt="Venmo QR" class="mx-auto rounded-lg border border-gray-200"
+                        width="160" height="160" loading="lazy">
                     </a>
+                    <p id="cart-qr-caption" class="text-xs text-gray-500 mt-1"></p>
+                    <div class="mt-3 flex justify-center">
+                      <a id="open-venmo-button" href="#" target="_blank" rel="noopener"
+                        class="inline-flex items-center bg-primary-blue text-white font-semibold py-2 px-4 rounded-lg hover:bg-primary-blue-dark transition-colors">
+                        Open Venmo
+                      </a>
+                    </div>
                   </div>
                 </div>
+                <div class="flex items-center mt-6">
+                  <input id="confirm-paid-venmo" type="checkbox" class="mr-2 h-4 w-4">
+                  <label for="confirm-paid-venmo" class="text-sm text-gray-700 select-none">I have made the payment
+                    above</label>
+                </div>
+                <button id="submit-button" type="submit"
+                  class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
+                  <span id="button-content" class="flex items-center justify-center">
+                    <span id="button-text">Submit Order</span>
+                    <span id="button-loader" class="hidden ml-2">
+                      <div class="button-loader"></div>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bitcoin section -->
+            <div id="pay-bitcoin" class="payment-panel hidden">
+              <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <p class="text-sm text-gray-700 mb-2">Send the exact total to this BTC address:</p>
+                <div class="flex items-center gap-2">
+                  <code id="btc-address"
+                    class="text-sm break-all px-2 py-1 bg-white border border-gray-300 rounded">bc1q4mrxld8jl42yp2hnz83dl8sa7spkm9ndmxclgj</code>
+                  <button id="copy-btc" type="button"
+                    class="px-2 py-1 text-xs bg-primary-blue text-white rounded hover:bg-primary-blue-dark">Copy</button>
+                </div>
+                <label for="btc-txid" class="block text-sm text-gray-700 mt-4 mb-1">Transaction ID (TXID):</label>
+                <input id="btc-txid" type="text" placeholder="Paste your TXID…"
+                  class="w-full p-3 rounded-lg bg-white border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
+                <p class="text-xs text-gray-500 mt-2">We’ll attach this TXID to your order so we can verify your payment.
+                </p>
               </div>
               <div class="flex items-center mt-6">
-                <input id="confirm-paid-venmo" type="checkbox" class="mr-2 h-4 w-4">
-                <label for="confirm-paid-venmo" class="text-sm text-gray-700 select-none">I have made the payment
+                <input id="confirm-paid-btc" type="checkbox" class="mr-2 h-4 w-4">
+                <label for="confirm-paid-btc" class="text-sm text-gray-700 select-none">I have made the payment
                   above</label>
               </div>
               <button id="submit-button" type="submit"
@@ -567,38 +600,6 @@
                 </span>
               </button>
             </div>
-          </div>
-
-          <!-- Bitcoin section -->
-          <div id="pay-bitcoin" class="mt-4 hidden">
-            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <p class="text-sm text-gray-700 mb-2">Send the exact total to this BTC address:</p>
-              <div class="flex items-center gap-2">
-                <code id="btc-address"
-                  class="text-sm break-all px-2 py-1 bg-white border border-gray-300 rounded">bc1q4mrxld8jl42yp2hnz83dl8sa7spkm9ndmxclgj</code>
-                <button id="copy-btc" type="button"
-                  class="px-2 py-1 text-xs bg-primary-blue text-white rounded hover:bg-primary-blue-dark">Copy</button>
-              </div>
-              <label for="btc-txid" class="block text-sm text-gray-700 mt-4 mb-1">Transaction ID (TXID):</label>
-              <input id="btc-txid" type="text" placeholder="Paste your TXID…"
-                class="w-full p-3 rounded-lg bg-white border border-gray-300 text-primary focus:outline-none focus:ring-2 focus:ring-primary-blue-light">
-              <p class="text-xs text-gray-500 mt-2">We’ll attach this TXID to your order so we can verify your payment.
-              </p>
-            </div>
-            <div class="flex items-center mt-6">
-              <input id="confirm-paid-btc" type="checkbox" class="mr-2 h-4 w-4">
-              <label for="confirm-paid-btc" class="text-sm text-gray-700 select-none">I have made the payment
-                above</label>
-            </div>
-            <button id="submit-button" type="submit"
-              class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg hover:bg-primary-blue-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary-blue-light opacity-50 cursor-not-allowed mt-10">
-              <span id="button-content" class="flex items-center justify-center">
-                <span id="button-text">Submit Order</span>
-                <span id="button-loader" class="hidden ml-2">
-                  <div class="button-loader"></div>
-                </span>
-              </span>
-            </button>
           </div>
         </div>
         <!-- ================= /Payment Method Toggle + Sections ================= -->
