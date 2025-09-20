@@ -35,10 +35,16 @@ const CheckoutForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="flex h-full flex-col gap-6">
-      <OrderSummarySection />
+      <div className="rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm">
+        <OrderSummarySection />
+      </div>
       <PromoCodeForm />
-      <ContactFields />
-      <PaymentMethods />
+      <div className="rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm">
+        <ContactFields />
+      </div>
+      <div className="rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm">
+        <PaymentMethods />
+      </div>
 
       {submissionError && <p className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700">{submissionError}</p>}
 

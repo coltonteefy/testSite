@@ -209,9 +209,8 @@ export const AppProvider = ({ children }) => {
     return {
       venmo: isCartReady && areFormFieldsValid && paymentConfirmations.venmo,
       bitcoin: isCartReady && areFormFieldsValid && paymentConfirmations.bitcoin && isBtcTxValid,
-      coinbase: isCartReady && areFormFieldsValid && paymentConfirmations.coinbase && !!coinbaseState.sessionId,
     };
-  }, [areFormFieldsValid, coinbaseState.sessionId, isBtcTxValid, isCartEmpty, paymentConfirmations]);
+  }, [areFormFieldsValid, isBtcTxValid, isCartEmpty, paymentConfirmations]);
 
   const setRoute = useCallback((route) => {
     const normalized = sanitizeRoute(route);
@@ -273,7 +272,8 @@ export const AppProvider = ({ children }) => {
   const addToCart = useCallback((productId, product) => {
     setCart((prev) => {
       const existing = prev[productId];
-      const availableInventory = product?.currentInventory ?? Infinity;
+      const sourceProduct = product || products[productId];
+      const availableInventory = sourceProduct?.currentInventory ?? Infinity;
       if (existing) {
         if (existing.quantity >= availableInventory) return prev;
         return {
@@ -281,27 +281,29 @@ export const AppProvider = ({ children }) => {
           [productId]: { ...existing, quantity: existing.quantity + 1 },
         };
       }
-      const price = product?.sellPricePerVial ?? product?.price ?? 0;
+      if (availableInventory <= 0) return prev;
+      const price = sourceProduct?.sellPricePerVial ?? sourceProduct?.price ?? 0;
       return {
         ...prev,
         [productId]: {
           id: productId,
-          name: product?.name || 'Item',
+          name: sourceProduct?.name || 'Item',
           price,
           quantity: 1,
         },
       };
     });
-  }, []);
+  }, [products]);
 
   const updateCartItem = useCallback((productId, action, product) => {
     setCart((prev) => {
       const existing = prev[productId];
       if (!existing) return prev;
       const updated = { ...prev };
+      const sourceProduct = product || products[productId];
+      const availableInventory = sourceProduct?.currentInventory ?? Infinity;
 
       if (action === 'increment') {
-        const availableInventory = product?.currentInventory ?? Infinity;
         if (existing.quantity < availableInventory) {
           updated[productId] = { ...existing, quantity: existing.quantity + 1 };
         }
@@ -314,7 +316,7 @@ export const AppProvider = ({ children }) => {
 
       return updated;
     });
-  }, []);
+  }, [products]);
 
   const clearCart = useCallback(() => {
     setCart({});
@@ -449,9 +451,11 @@ export const AppProvider = ({ children }) => {
     }
   }, [coinbaseState.config, loadCoinbaseScript]);
 
-  const applyPromo = useCallback(async (code, email) => {
+  const applyPromo = useCallback(async (rawCode, email) => {
     if (!functionsRef.current?.validatePromoCode) throw new Error('Promo validation unavailable.');
-    const response = await functionsRef.current.validatePromoCode({ code, email });
+    const normalizedCode = (rawCode || '').trim().toUpperCase();
+    if (!normalizedCode) throw new Error('Invalid promo');
+    const response = await functionsRef.current.validatePromoCode({ code: normalizedCode, email: email?.trim() || undefined });
     const promo = response?.data;
     if (!promo) throw new Error('Invalid promo');
     setAppliedPromo(promo);

@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 const PAYMENT_METHODS = [
   { id: 'venmo', label: 'Venmo' },
   { id: 'bitcoin', label: 'Bitcoin' },
-  { id: 'coinbase', label: 'Coinbase' },
 ];
 
 const PaymentMethods = () => {
@@ -21,20 +20,13 @@ const PaymentMethods = () => {
     setBtcTxId,
     isBtcTxValid,
     venmoState,
-    ensureCoinbaseReady,
-    coinbaseState,
-    setCoinbaseState,
-    totals,
   } = useAppContext();
 
   const handleSelect = useCallback(
-    async (method) => {
+    (method) => {
       setSelectedPayment(method);
-      if (method === 'coinbase') {
-        await ensureCoinbaseReady();
-      }
     },
-    [ensureCoinbaseReady, setSelectedPayment],
+    [setSelectedPayment],
   );
 
   const handleOpenVenmo = () => {
@@ -47,79 +39,6 @@ const PaymentMethods = () => {
       await navigator.clipboard.writeText('bc1q4mrxld8jl42yp2hnz83dl8sa7spkm9ndmxclgj');
     } catch (error) {
       console.error('Failed to copy BTC address', error);
-    }
-  };
-
-  const handleOpenCoinbase = async () => {
-    if (coinbaseState.loading) return;
-    const ready = await ensureCoinbaseReady();
-    if (!ready) return;
-
-    setCoinbaseState((prev) => ({
-      ...prev,
-      loading: true,
-      statusMessage: 'Opening Coinbase Onramp…',
-      statusError: false,
-    }));
-
-    try {
-      const widgetParameters = buildCoinbaseWidgetParameters(coinbaseState.config, totals.total);
-
-      const baseConfig = {
-        appId: coinbaseState.config?.appId,
-        experience: coinbaseState.config?.experience || 'new_tab',
-        widgetParameters,
-        onSuccess: (event) => {
-          const sessionId = event?.session?.id || event?.sessionId || null;
-          setCoinbaseState((prev) => ({
-            ...prev,
-            sessionId,
-            succeeded: Boolean(sessionId),
-            statusMessage: 'Coinbase payment recorded. Click Submit Order to finish.',
-            statusError: false,
-            loading: false,
-          }));
-          setPaymentConfirmations((prev) => ({ ...prev, coinbase: Boolean(sessionId) }));
-        },
-        onExit: () => {
-          setCoinbaseState((prev) => ({
-            ...prev,
-            loading: false,
-            statusMessage: prev.sessionId
-              ? prev.statusMessage
-              : 'Coinbase Onramp closed before completion.',
-            statusError: prev.sessionId ? prev.statusError : true,
-          }));
-        },
-        onEvent: () => {},
-      };
-
-      if (coinbaseState.config?.clientApiKey) {
-        baseConfig.clientApiKey = coinbaseState.config.clientApiKey;
-      }
-
-      if (window.CoinbaseOnramp?.open) {
-        window.CoinbaseOnramp.open(baseConfig);
-      } else if (window.CoinbaseOnramp?.init) {
-        window.CoinbaseOnramp.init(baseConfig).open();
-      } else {
-        throw new Error('Coinbase Onramp SDK not available.');
-      }
-
-      setCoinbaseState((prev) => ({
-        ...prev,
-        loading: false,
-        statusMessage: 'Coinbase Onramp opened in a new window. Complete checkout, then return here.',
-        statusError: false,
-      }));
-    } catch (error) {
-      console.error(error);
-      setCoinbaseState((prev) => ({
-        ...prev,
-        loading: false,
-        statusMessage: error?.message || 'Failed to open Coinbase Onramp.',
-        statusError: true,
-      }));
     }
   };
 
@@ -225,57 +144,8 @@ const PaymentMethods = () => {
           </div>
         </div>
       )}
-
-      {selectedPayment === 'coinbase' && (
-        <div className="space-y-4 rounded-2xl border border-blue-200 bg-blue-50 p-6">
-          <div className="flex items-start gap-3">
-            <div className="mt-1 text-blue-500">
-              <i className="fa-solid fa-circle-info" />
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold text-blue-900">Coinbase Onramp</h4>
-              <p className="text-sm text-blue-800">Open Coinbase Onramp in a new window and complete payment.</p>
-            </div>
-          </div>
-          <Button type="button" onClick={handleOpenCoinbase} disabled={coinbaseState.loading}>
-            {coinbaseState.loading ? 'Opening…' : 'Open Coinbase Onramp'}
-          </Button>
-          <p className={cn('text-sm', coinbaseState.statusError ? 'text-red-600' : 'text-blue-800')}>
-            {coinbaseState.statusMessage}
-          </p>
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="confirm-coinbase"
-              checked={paymentConfirmations.coinbase}
-              onCheckedChange={(checked) => setPaymentConfirmations((prev) => ({ ...prev, coinbase: Boolean(checked) }))}
-            />
-            <label htmlFor="confirm-coinbase" className="text-sm text-gray-700">
-              I have completed the Coinbase payment
-            </label>
-          </div>
-        </div>
-      )}
     </section>
   );
 };
-
-function buildCoinbaseWidgetParameters(config, amountUsd) {
-  const params = config?.widgetParameters ? JSON.parse(JSON.stringify(config.widgetParameters)) : {};
-
-  if (!params.destinationWallets) params.destinationWallets = config?.destinationWallets || [];
-  if (!params.defaultFiatCurrency && config?.defaultFiatCurrency) params.defaultFiatCurrency = config.defaultFiatCurrency;
-  if (!params.defaultAsset && config?.defaultAsset) params.defaultAsset = config.defaultAsset;
-  if (!params.defaultNetwork && config?.defaultNetwork) params.defaultNetwork = config.defaultNetwork;
-  if (amountUsd) {
-    const amount = Number(amountUsd || 0).toFixed(2);
-    params.defaultAmount = amount;
-    if (Array.isArray(params.presetFiatAmounts)) {
-      params.presetFiatAmounts = Array.from(new Set([...params.presetFiatAmounts, amount]));
-    } else {
-      params.presetFiatAmounts = [amount];
-    }
-  }
-  return params;
-}
 
 export default PaymentMethods;

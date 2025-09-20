@@ -9,12 +9,12 @@ const OrderSummarySection = () => {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="flex items-center justify-between border-b border-gray-200 pb-4">
+      <header className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-primary-blue">Your Order</h2>
         <span className="text-sm text-gray-500">{items.length} item{items.length === 1 ? '' : 's'}</span>
       </header>
 
-      <div className="scroll-hidden flex-1 space-y-3 overflow-y-auto pr-2">
+      <div className="space-y-3">
         {items.length === 0 && (
           <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-gray-500">
             Your cart is empty.
@@ -22,7 +22,7 @@ const OrderSummarySection = () => {
         )}
 
         {items.map((item) => (
-          <div key={item.id} className="rounded-xl border border-gray-200 p-4">
+          <div key={item.id} className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-lg font-semibold text-gray-800">{item.name}</p>
@@ -60,10 +60,10 @@ const OrderSummarySection = () => {
         ))}
       </div>
 
-      <div className="space-y-2 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600">
+      <div className="space-y-2 rounded-2xl bg-primary-blue/10 p-4 text-sm text-primary-blue-dark">
         <div className="flex items-center justify-between">
           <span>Subtotal</span>
-          <span className="font-semibold text-gray-800">${totals.rawSubtotal.toFixed(2)}</span>
+          <span className="font-semibold text-gray-900">${totals.rawSubtotal.toFixed(2)}</span>
         </div>
         {totals.discount > 0 && (
           <div className="flex items-center justify-between text-green-600">
@@ -73,7 +73,7 @@ const OrderSummarySection = () => {
         )}
         <div className="flex items-center justify-between">
           <span>Shipping</span>
-          <span className="font-semibold text-gray-800">{totals.shipping === 0 ? 'FREE' : `$${totals.shipping.toFixed(2)}`}</span>
+          <span className="font-semibold text-gray-900">{totals.shipping === 0 ? 'FREE' : `$${totals.shipping.toFixed(2)}`}</span>
         </div>
         <div className="flex items-center justify-between border-t border-gray-200 pt-2 text-base font-semibold text-gray-900">
           <span>Total</span>

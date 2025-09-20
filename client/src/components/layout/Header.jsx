@@ -84,7 +84,7 @@ const Header = () => {
                 aria-label="Product search"
               />
             </div>
-            <span className="hidden items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600 sm:inline-flex">
+            <span className="hidden items-center gap-1 rounded-full border border-primary-blue/40 bg-primary-blue/10 px-3 py-1 text-xs font-semibold text-primary-blue sm:inline-flex">
               <i className="fa-solid fa-shield" aria-hidden="true" />
               RUO
             </span>
@@ -93,13 +93,13 @@ const Header = () => {
           <Button
             type="button"
             variant="outline"
-            className="flex items-center gap-2 border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+            className="flex items-center gap-2 border-primary-blue/50 bg-primary-blue/10 text-primary-blue hover:bg-primary-blue/20"
             onClick={() => setOrderDrawerOpen(true)}
           >
             <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
             <span>Cart</span>
             {cartItemCount > 0 && (
-              <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-emerald-600 px-2 text-xs font-semibold text-white">
+              <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary-blue px-2 text-xs font-semibold text-white">
                 {cartItemCount}
               </span>
             )}
