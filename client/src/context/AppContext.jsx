@@ -154,7 +154,8 @@ export const AppProvider = ({ children }) => {
   }, [contactInfo.city, contactInfo.state]);
 
   const getShippingCost = useCallback(() => {
-    if (appliedPromo && appliedPromo.type === 'free_shipping') return 0;
+    const code = (appliedPromo?.code || '').trim().toUpperCase();
+    if (appliedPromo && (appliedPromo.type === 'free_shipping' || code === AUTO_FREESHIP_CODE)) return 0;
     if (isLocalFreeShipping()) return 0;
     return BASE_SHIPPING_COST;
   }, [appliedPromo, isLocalFreeShipping]);
@@ -244,13 +245,13 @@ export const AppProvider = ({ children }) => {
     let changed = false;
 
     if (!eligible) {
-      if (autoFreeShipApplied && appliedPromo?.code === AUTO_FREESHIP_CODE) {
+      if (!autoFreeShipDisabled && autoFreeShipApplied && appliedPromo?.code === AUTO_FREESHIP_CODE) {
         setAppliedPromo(null);
         changed = true;
       }
-      setAutoFreeShipApplied(false);
-      setAutoFreeShipDisabled(false);
-    } else if (!autoFreeShipDisabled && (!appliedPromo || autoFreeShipApplied || appliedPromo.code === AUTO_FREESHIP_CODE)) {
+      if (!autoFreeShipDisabled) setAutoFreeShipApplied(false);
+      if (!autoFreeShipDisabled) setAutoFreeShipDisabled(false);
+    } else if (!autoFreeShipDisabled && (!appliedPromo || autoFreeShipApplied || appliedPromo?.code === AUTO_FREESHIP_CODE)) {
       if (!autoFreeShipApplied) {
         const promo = { code: AUTO_FREESHIP_CODE, type: 'free_shipping', label: 'Free Local Shipping' };
         setAppliedPromo(promo);
@@ -453,15 +454,33 @@ export const AppProvider = ({ children }) => {
 
   const applyPromo = useCallback(async (rawCode, email) => {
     if (!functionsRef.current?.validatePromoCode) throw new Error('Promo validation unavailable.');
-    const normalizedCode = (rawCode || '').trim().toUpperCase();
+    const normalizedCode = (rawCode || '').trim();
     if (!normalizedCode) throw new Error('Invalid promo');
-    const response = await functionsRef.current.validatePromoCode({ code: normalizedCode, email: email?.trim() || undefined });
+    const response = await functionsRef.current.validatePromoCode({
+      code: normalizedCode,
+      email: email?.trim() || undefined,
+    });
     const promo = response?.data;
     if (!promo) throw new Error('Invalid promo');
-    setAppliedPromo(promo);
-    setAutoFreeShipApplied(promo.code === AUTO_FREESHIP_CODE);
-    setAutoFreeShipDisabled(promo.code === AUTO_FREESHIP_CODE);
-    return promo;
+    const promoCodeUpper = (promo.code || '').trim().toUpperCase();
+    const normalizedPromo = promoCodeUpper === AUTO_FREESHIP_CODE
+      ? {
+        ...promo,
+        code: promoCodeUpper,
+        type: 'free_shipping',
+        label: promo.label || 'Free Shipping Applied',
+        value: 0,
+      }
+      : { ...promo, code: promoCodeUpper };
+    setAppliedPromo(normalizedPromo);
+    if (promoCodeUpper === AUTO_FREESHIP_CODE) {
+      setAutoFreeShipApplied(false);
+      setAutoFreeShipDisabled(true);
+    } else {
+      setAutoFreeShipApplied(false);
+      setAutoFreeShipDisabled(false);
+    }
+    return normalizedPromo;
   }, []);
 
   const removePromo = useCallback(() => {

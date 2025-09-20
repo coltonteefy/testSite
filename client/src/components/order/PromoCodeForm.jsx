@@ -6,6 +6,7 @@ import { useAppContext } from '@/context/AppContext';
 const PromoCodeForm = () => {
   const { appliedPromo, applyPromo, removePromo, contactInfo } = useAppContext();
   const [code, setCode] = useState('');
+
   const [status, setStatus] = useState(null);
   const [message, setMessage] = useState('');
   const isApplied = Boolean(appliedPromo);
@@ -16,10 +17,10 @@ const PromoCodeForm = () => {
     setStatus('loading');
     setMessage('Applying promo...');
     try {
-      await applyPromo(trimmed, contactInfo.email.trim());
+      const promo = await applyPromo(trimmed, contactInfo.email.trim());
       setStatus('success');
       setMessage('Promo applied!');
-      setCode('');
+      setCode(promo?.code || trimmed);
     } catch (error) {
       setStatus('error');
       setMessage(error?.message || 'Invalid or expired promo code.');
