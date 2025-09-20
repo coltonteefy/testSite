@@ -114,6 +114,7 @@ export const AppProvider = ({ children }) => {
   const [confirmationOrderId, setConfirmationOrderId] = useState(null);
   const [submissionError, setSubmissionError] = useState('');
   const [newsletterState, setNewsletterState] = useState({ status: 'idle', message: '' });
+  const [activeProductId, setActiveProductId] = useState(null);
 
   const [coinbaseState, setCoinbaseState] = useState({
     statusMessage: 'Coinbase Onramp not started.',
@@ -376,6 +377,14 @@ export const AppProvider = ({ children }) => {
       succeeded: false,
     }));
     setPaymentConfirmations((prev) => ({ ...prev, coinbase: false }));
+  }, []);
+
+  const openProductDetail = useCallback((productId) => {
+    setActiveProductId(productId || null);
+  }, []);
+
+  const closeProductDetail = useCallback(() => {
+    setActiveProductId(null);
   }, []);
 
   const loadCoinbaseScript = useCallback(async (url) => {
@@ -686,6 +695,11 @@ export const AppProvider = ({ children }) => {
     );
   }, [products, searchTerm]);
 
+  const activeProduct = useMemo(() => {
+    if (!activeProductId) return null;
+    return products?.[activeProductId] || null;
+  }, [activeProductId, products]);
+
   const confirmAdult = useCallback(() => {
     setIsAdult(true);
     writeSession('isAdult', 'true');
@@ -724,6 +738,8 @@ export const AppProvider = ({ children }) => {
     coinbaseState,
     isSubmittingOrder,
     paymentButtonState,
+    activeProductId,
+    activeProduct,
 
     // derived checks
     isCartEmpty,
@@ -757,6 +773,8 @@ export const AppProvider = ({ children }) => {
     updateAutoFreeShippingPromo,
     setSubmissionError,
     setNewsletterState,
+    openProductDetail,
+    closeProductDetail,
   }), [
     appliedPromo,
     appliedPromoFeedback,
@@ -792,6 +810,10 @@ export const AppProvider = ({ children }) => {
     totals,
     venmoState,
     fallbackMessage,
+    activeProductId,
+    activeProduct,
+    openProductDetail,
+    closeProductDetail,
     addToCart,
     updateCartItem,
     clearCart,

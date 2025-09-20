@@ -22,6 +22,7 @@ const Header = () => {
     setOrderDrawerOpen,
     filteredProducts,
     addToCart,
+    openProductDetail,
   } = useAppContext();
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -131,6 +132,7 @@ const Header = () => {
                                 <p className="text-xs text-gray-500">{priceLabel}</p>
                               </div>
                             </div>
+                            <div className="flex shrink-0 gap-2">
                             <Button
                               type="button"
                               size="sm"
@@ -143,6 +145,18 @@ const Header = () => {
                             >
                               {isOut ? 'Out' : 'Add'}
                             </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                openProductDetail(id);
+                                ensureRoute('shop');
+                              }}
+                            >
+                              View
+                            </Button>
+                          </div>
                           </li>
                         );
                       })}

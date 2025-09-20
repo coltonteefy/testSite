@@ -12,6 +12,7 @@ import OrderDrawer from '@/components/order/OrderDrawer';
 import FloatingCartButton from '@/components/order/FloatingCartButton';
 import ConfirmationModal from '@/components/order/ConfirmationModal';
 import TermsModal from '@/components/common/TermsModal';
+import ProductDetailDialog from '@/components/shop/ProductDetailDialog';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -52,6 +53,7 @@ const HomePage = () => {
       <OrderDrawer />
       <ConfirmationModal />
       <TermsModal />
+      <ProductDetailDialog />
     </div>
   );
 };

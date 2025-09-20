@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
 
 const ProductGrid = () => {
-  const { filteredProducts, addToCart, fallbackMessage } = useAppContext();
+  const { filteredProducts, addToCart, fallbackMessage, openProductDetail } = useAppContext();
   const productEntries = Object.entries(filteredProducts || {});
 
   if (productEntries.length === 0) {
@@ -19,13 +19,13 @@ const ProductGrid = () => {
   return (
     <div className="grid grid-cols-1 gap-6 pb-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
       {productEntries.map(([productId, product]) => (
-        <ProductCard key={productId} id={productId} product={product} onAdd={addToCart} />
+        <ProductCard key={productId} id={productId} product={product} onAdd={addToCart} onView={openProductDetail} />
       ))}
     </div>
   );
 };
 
-const ProductCard = memo(({ id, product, onAdd }) => {
+const ProductCard = memo(({ id, product, onAdd, onView }) => {
   const inventory = product?.currentInventory ?? 0;
   const isOutOfStock = inventory <= 0;
   const vialWeight = product?.totalVialWeight ? `${product.totalVialWeight}mg` : 'N/A';
@@ -79,9 +79,9 @@ const ProductCard = memo(({ id, product, onAdd }) => {
           <p className="text-lg font-bold text-primary-blue-dark">{priceDisplay}</p>
         </div>
       </div>
-      <div className="mt-4">
+      <div className="mt-4 flex gap-2">
         <Button
-          className="w-full"
+          className="flex-1"
           disabled={isOutOfStock}
           onClick={() => onAdd(id, product)}
           variant={isOutOfStock ? 'secondary' : 'default'}
@@ -92,6 +92,13 @@ const ProductCard = memo(({ id, product, onAdd }) => {
               Add
             </span>
           )}
+        </Button>
+        <Button
+          className="flex-1"
+          variant="outline"
+          onClick={() => onView(id)}
+        >
+          View
         </Button>
       </div>
     </div>
