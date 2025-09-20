@@ -1,5 +1,4 @@
 import { motion as Motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
 
 const scrollToProducts = () => {
   const section = document.getElementById('peptides-section');
@@ -45,14 +44,11 @@ const Hero = () => {
           In the middle gray space, we find the balance between access, quality, and price.
         </Motion.p>
         <Motion.div
-          className="flex items-center gap-4"
+          className="flex items-center"
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.4 }}
         >
-          <Button size="lg" onClick={scrollToProducts}>
-            Shop All Peptides
-          </Button>
           <button
             type="button"
             className="relative inline-flex h-24 w-24 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-28 sm:w-28"

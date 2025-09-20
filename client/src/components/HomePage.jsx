@@ -43,7 +43,7 @@ const HomePage = () => {
       >
         <Banner />
         <Header />
-        <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-24 pt-6 sm:px-8">
+        <main className="relative z-10 flex w-full flex-1 flex-col px-4 pb-24 pt-6 sm:px-8 lg:px-16 xl:px-24">
           {renderActiveRoute({ currentRoute, productLoading, fallbackMessage })}
         </main>
         <Footer />

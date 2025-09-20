@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
@@ -10,7 +12,15 @@ const NAV_LINKS = [
 ];
 
 const Header = () => {
-  const { currentRoute, setRoute, ensureRoute, searchTerm, setSearchTerm } = useAppContext();
+  const {
+    currentRoute,
+    setRoute,
+    ensureRoute,
+    searchTerm,
+    setSearchTerm,
+    cartItemCount,
+    setOrderDrawerOpen,
+  } = useAppContext();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -26,47 +36,74 @@ const Header = () => {
     <header className="sticky top-0 z-40 bg-transparent">
       <nav
         className={cn(
-          'mx-auto mt-4 flex w-full max-w-7xl flex-col gap-4 rounded-2xl bg-white/95 p-4 text-primary shadow-md transition-all backdrop-blur md:flex-row md:items-center md:justify-between',
-          isScrolled && 'rounded-none shadow-lg',
+          'flex w-full flex-col gap-4 border-b border-gray-200 bg-white/95 px-4 py-3 text-primary shadow-sm transition-all backdrop-blur md:flex-row md:items-center md:justify-between lg:px-16 xl:px-24',
+          isScrolled && 'shadow-lg',
         )}
       >
-        <div className="flex items-center justify-start">
-          <img
-            src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
-            alt="Midway Grays"
-            className="h-8"
-          />
+        <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:gap-8">
+          <div className="flex items-center gap-3">
+            <img
+              src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
+              alt="Midway Grays"
+              className="h-10 w-auto"
+            />
+          </div>
+          <div className="flex items-center gap-4">
+            {NAV_LINKS.map((link) => {
+              const isActive = currentRoute === link.id;
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => setRoute(link.id)}
+                  className={cn(
+                    'text-sm font-semibold uppercase tracking-[0.25em] text-primary-blue-dark transition-colors hover:text-primary-blue',
+                    isActive && 'text-primary-blue',
+                  )}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.2em] sm:text-sm">
-          {NAV_LINKS.map((link) => {
-            const isActive = currentRoute === link.id;
-            return (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => setRoute(link.id)}
-                className={cn(
-                  'border-b-2 pb-1 text-gray-600 transition-colors duration-200',
-                  isActive ? 'border-primary-blue text-primary-blue' : 'border-transparent',
-                )}
-              >
-                {link.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex w-full justify-center md:w-auto md:justify-end">
-          <Input
-            value={searchTerm}
-            onFocus={() => ensureRoute('shop')}
-            onChange={(event) => {
-              ensureRoute('shop');
-              setSearchTerm(event.target.value);
-            }}
-            placeholder="Search products..."
-            className="md:w-64"
-            aria-label="Product search"
-          />
+
+        <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-end md:gap-4">
+          <div className="flex w-full items-center gap-2">
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Input
+                value={searchTerm}
+                onFocus={() => ensureRoute('shop')}
+                onChange={(event) => {
+                  ensureRoute('shop');
+                  setSearchTerm(event.target.value);
+                }}
+                placeholder="Search peptides..."
+                className="w-full border-gray-300 pl-9"
+                aria-label="Product search"
+              />
+            </div>
+            <span className="hidden items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600 sm:inline-flex">
+              <i className="fa-solid fa-shield" aria-hidden="true" />
+              RUO
+            </span>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="flex items-center gap-2 border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+            onClick={() => setOrderDrawerOpen(true)}
+          >
+            <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
+            <span>Cart</span>
+            {cartItemCount > 0 && (
+              <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-emerald-600 px-2 text-xs font-semibold text-white">
+                {cartItemCount}
+              </span>
+            )}
+          </Button>
         </div>
       </nav>
     </header>

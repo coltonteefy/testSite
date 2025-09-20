@@ -58,8 +58,7 @@ body {
 }
 
 .hero-background {
-  background: radial-gradient(circle at top left, rgba(37, 105, 151, 0.8), rgba(0, 128, 128, 0.5)),
-    url('https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/HERO.PNG') center/cover no-repeat;
+  background: radial-gradient(circle at top left, rgba(37, 105, 151, 0.8), rgba(0, 128, 128, 0.5));
 }
 
 .spline-container {
