@@ -20,6 +20,8 @@ const PaymentMethods = () => {
     setBtcTxId,
     isBtcTxValid,
     venmoState,
+    areFormFieldsValid,
+    isCartEmpty,
   } = useAppContext();
 
   const handleSelect = useCallback(
@@ -41,6 +43,22 @@ const PaymentMethods = () => {
       console.error('Failed to copy BTC address', error);
     }
   };
+
+  const isPaymentReady = areFormFieldsValid && !isCartEmpty;
+
+  if (!isPaymentReady) {
+    return (
+      <section className="space-y-4">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800">Payment Method</h3>
+          <p className="text-sm text-gray-500">Complete the contact & shipping form above to unlock payment options.</p>
+        </div>
+        <div className="rounded-2xl border border-dashed border-gray-300 bg-white/70 p-6 text-sm text-gray-500">
+          Once your details are filled out, you can choose Venmo or Bitcoin to finish checkout.
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-4">
