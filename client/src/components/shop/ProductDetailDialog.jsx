@@ -113,8 +113,14 @@ const ProductDetailDialog = () => {
   };
 
   return (
-    <div className="w-full bg-white py-8">
-      <motion.div className="max-w-5xl mx-auto px-4">
+    <motion.div 
+      className="w-full bg-white py-12 mt-9" // Changed from py-8 to py-12 for even spacing
+      variants={containerVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+    >
+      <div className="max-w-5xl mx-auto px-4">
         <motion.div 
           className="flex items-start justify-between mb-6"
           variants={itemVariants}
@@ -237,8 +243,8 @@ const ProductDetailDialog = () => {
             </div>
           </div>
         </motion.div>
-      </motion.div>
-    </div>
+      </div>
+    </motion.div>
   );
 };
 
