@@ -14,7 +14,9 @@ const FeaturedProducts = () => {
     <section className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Featured Products</h2>
+          <h1 className="text-6xl font-black text-gray-800 uppercase tracking-wide">
+            Featured Products
+          </h1>
           <p className="mt-1 text-gray-600">Our most popular research compounds</p>
         </div>
         <Button 

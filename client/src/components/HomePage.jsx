@@ -49,7 +49,7 @@ const ShopRoute = ({ productLoading, fallbackMessage }) => (
         <FeaturedProducts />
       </>
     )}
-    <Partners />
+    {/* <Partners /> */}
   </div>
 );
 
@@ -61,13 +61,7 @@ const renderActiveRoute = ({ currentRoute, productLoading, fallbackMessage }) =>
           key="shop"
           {...pageTransition}
         >
-          <div className="flex flex-col gap-8">
-            <header className="flex flex-col gap-2">
-              <h1 className="text-4xl font-extrabold text-gray-800">All Products</h1>
-              <p className="text-sm text-gray-600">Browse our complete research inventory.</p>
-            </header>
-            <ProductGrid />
-          </div>
+          <ShopPage />  {/* Use the dedicated ShopPage component */}
         </motion.div>
       ) : currentRoute === 'product' ? (
         <motion.div
