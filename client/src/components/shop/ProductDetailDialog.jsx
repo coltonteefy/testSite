@@ -55,7 +55,6 @@ const ProductDetailDialog = () => {
   const handleAddToCart = () => {
     if (!activeProductId) return;
     addToCart(activeProductId, activeProduct);
-    ensureRoute('shop');
   };
 
   const containerVariants = {
