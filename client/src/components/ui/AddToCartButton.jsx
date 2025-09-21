@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const AddToCartButton = ({ 
+export const AddToCartButton = ({ 
   onClick, 
   className, 
   fullWidth = false, 
@@ -24,5 +24,3 @@ const AddToCartButton = ({
     </Button>
   );
 };
-
-export default AddToCartButton;
