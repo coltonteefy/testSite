@@ -18,6 +18,7 @@ import ConfirmationModal from '@/components/order/ConfirmationModal';
 import ProductDetailDialog from '@/components/shop/ProductDetailDialog';
 import ShopPage from '@/components/shop/ShopPage'; // Add this import
 import TermsPage from '@/components/pages/TermsPage';
+import ProductFeatures from '@/components/shop/ProductFeatures';
 import { cn } from '@/lib/utils';
 
 const pageTransition = {
@@ -33,6 +34,7 @@ const pageTransition = {
 const ShopRoute = ({ productLoading, fallbackMessage }) => (
   <div className="flex flex-col gap-10">
     <Hero />
+    <ProductFeatures />
     {productLoading ? (
       <div className="flex items-center justify-center rounded-2xl border border-dashed border-primary-blue/30 bg-white/60 p-12 text-primary-blue">
         Loading inventory…

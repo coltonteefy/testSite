@@ -92,6 +92,7 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
           variant="outline"
           onClick={onView}
           className="w-full"
+          disabled={isOutOfStock}
         >
           View
         </Button>
