@@ -4,27 +4,34 @@ import { useAppContext } from '@/context/AppContext';
 
 const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
 
-const ProductGrid = () => {
-  const { filteredProducts, addToCart, fallbackMessage, openProductDetail } = useAppContext();
-  const productEntries = Object.entries(filteredProducts || {});
+const ProductGrid = ({ limit }) => {
+  const { 
+    filteredProducts = {}, 
+    addToCart, 
+    openProductDetail 
+  } = useAppContext();
 
-  if (productEntries.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center text-gray-500">
-        {fallbackMessage || 'No products found matching your search.'}
-      </div>
-    );
-  }
+  // Limit the number of products if specified
+  const products = limit 
+    ? Object.entries(filteredProducts).slice(0, limit)
+    : Object.entries(filteredProducts);
 
   return (
-    <div className="grid grid-cols-1 gap-6 pb-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-      {productEntries.map(([productId, product]) => (
-        <ProductCard key={productId} id={productId} product={product} onAdd={addToCart} onView={openProductDetail} />
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {products.map(([id, product]) => (
+        <ProductCard
+          key={id}
+          id={id}
+          product={product}
+          onAdd={() => addToCart(id, product)}
+          onView={() => openProductDetail(id, product)}
+        />
       ))}
     </div>
   );
 };
 
+// Update ProductCard to accept and use onView
 const ProductCard = memo(({ id, product, onAdd, onView }) => {
   const inventory = product?.currentInventory ?? 0;
   const isOutOfStock = inventory <= 0;
@@ -49,7 +56,7 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
   })();
 
   return (
-    <div className={`glowing-border group relative flex flex-col justify-between rounded-2xl bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${isOutOfStock ? 'opacity-70' : ''}`}>
+    <article className="bg-white rounded-xl overflow-hidden flex flex-col justify-between p-4 glowing-border group relative transition hover:-translate-y-1 hover:shadow-lg">
       <div className="flex flex-col gap-4">
         <div className="relative w-full overflow-hidden rounded-xl">
           <img
@@ -79,9 +86,17 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
           <p className="text-lg font-bold text-primary-blue-dark">{priceDisplay}</p>
         </div>
       </div>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <Button
-          className="flex-1"
+          className="w-full"
+          variant={isOutOfStock ? 'secondary' : 'outline'}
+          onClick={onView}
+          disabled={isOutOfStock}
+        >
+          {isOutOfStock ? 'View' : 'View'}
+        </Button>
+        <Button
+          className="w-full"
           disabled={isOutOfStock}
           onClick={() => onAdd(id, product)}
           variant={isOutOfStock ? 'secondary' : 'default'}
@@ -93,15 +108,8 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
             </span>
           )}
         </Button>
-        <Button
-          className="flex-1"
-          variant="outline"
-          onClick={() => onView(id)}
-        >
-          View
-        </Button>
       </div>
-    </div>
+    </article>
   );
 });
 

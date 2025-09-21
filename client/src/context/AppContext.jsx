@@ -74,7 +74,7 @@ const getCartSid = () => {
 
 const sanitizeRoute = (route) => route || DEFAULT_ROUTE;
 
-export const AppProvider = ({ children }) => {
+export function AppProvider({ children }) {
   const [isAdult, setIsAdult] = useState(() => readSession('isAdult') === 'true');
   const [hasAttemptedInit, setHasAttemptedInit] = useState(false);
   const [firebaseReady, setFirebaseReady] = useState(false);
@@ -107,7 +107,17 @@ export const AppProvider = ({ children }) => {
   });
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [currentRoute, setCurrentRoute] = useState(() => sanitizeRoute(window.location.hash.replace('#', '')));
+  const [currentRoute, setCurrentRoute] = useState('home');
+
+  const handleRouteChange = useCallback((route) => {
+    if (!route) return;
+    const normalized = sanitizeRoute(route);
+    setCurrentRoute(normalized);
+    // Update URL without page reload
+    const path = normalized === 'home' ? '/' : `/${normalized}`;
+    window.history.pushState({}, '', path);
+  }, []);
+
   const [orderDrawerOpen, setOrderDrawerOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
@@ -115,6 +125,7 @@ export const AppProvider = ({ children }) => {
   const [submissionError, setSubmissionError] = useState('');
   const [newsletterState, setNewsletterState] = useState({ status: 'idle', message: '' });
   const [activeProductId, setActiveProductId] = useState(null);
+  const [activeProduct, setActiveProduct] = useState(null);
 
   const [coinbaseState, setCoinbaseState] = useState({
     statusMessage: 'Coinbase Onramp not started.',
@@ -213,20 +224,6 @@ export const AppProvider = ({ children }) => {
       bitcoin: isCartReady && areFormFieldsValid && paymentConfirmations.bitcoin && isBtcTxValid,
     };
   }, [areFormFieldsValid, isBtcTxValid, isCartEmpty, paymentConfirmations]);
-
-  const setRoute = useCallback((route) => {
-    const normalized = sanitizeRoute(route);
-    setCurrentRoute(normalized);
-    const hash = `#${normalized}`;
-    if (window.location.hash !== hash) {
-      window.history.replaceState(null, '', hash);
-    }
-  }, []);
-
-  const ensureRoute = useCallback((route) => {
-    if (currentRoute === route) return;
-    setRoute(route);
-  }, [currentRoute, setRoute]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -379,12 +376,16 @@ export const AppProvider = ({ children }) => {
     setPaymentConfirmations((prev) => ({ ...prev, coinbase: false }));
   }, []);
 
-  const openProductDetail = useCallback((productId) => {
-    setActiveProductId(productId || null);
+  const openProductDetail = useCallback((id, product) => {
+    setActiveProductId(id);
+    setActiveProduct(product);
+    setCurrentRoute('product'); // This triggers the route change
   }, []);
 
   const closeProductDetail = useCallback(() => {
     setActiveProductId(null);
+    setActiveProduct(null);
+    setCurrentRoute('shop');
   }, []);
 
   const loadCoinbaseScript = useCallback(async (url) => {
@@ -500,9 +501,9 @@ export const AppProvider = ({ children }) => {
       setAutoFreeShipDisabled(true);
     } else {
       setAutoFreeShipApplied(false);
-      updateAutoFreeShippingPromo({ skipTotals: true });
+      setAutoFreeShipDisabled(false);
     }
-  }, [appliedPromo, autoFreeShipApplied, updateAutoFreeShippingPromo]);
+  }, [appliedPromo, autoFreeShipApplied]);
 
   const subscribeNewsletter = useCallback(
     async (email) => {
@@ -695,7 +696,7 @@ export const AppProvider = ({ children }) => {
     );
   }, [products, searchTerm]);
 
-  const activeProduct = useMemo(() => {
+  const currentProduct = useMemo(() => {
     if (!activeProductId) return null;
     return products?.[activeProductId] || null;
   }, [activeProductId, products]);
@@ -705,7 +706,8 @@ export const AppProvider = ({ children }) => {
     writeSession('isAdult', 'true');
   }, []);
 
-  const value = useMemo(() => ({
+  // Update the context value
+  const value = {
     // state
     isAdult,
     firebaseReady,
@@ -756,8 +758,9 @@ export const AppProvider = ({ children }) => {
     setBtcTxId,
     setContactInfo,
     setSearchTerm,
-    setRoute,
-    ensureRoute,
+    setCurrentRoute: handleRouteChange,
+    setRoute: handleRouteChange,
+    ensureRoute: handleRouteChange,
     addToCart,
     updateCartItem,
     clearCart,
@@ -775,63 +778,10 @@ export const AppProvider = ({ children }) => {
     setNewsletterState,
     openProductDetail,
     closeProductDetail,
-  }), [
-    appliedPromo,
-    appliedPromoFeedback,
-    areFormFieldsValid,
-    autoFreeShipApplied,
-    autoFreeShipDisabled,
-    btcTxId,
-    cart,
-    cartItemCount,
-    coinbaseState,
-    confirmationModalOpen,
-    confirmationOrderId,
-    contactInfo,
-    currentRoute,
-    filteredProducts,
-    firebaseError,
-    firebaseReady,
-    isAdult,
-    isBtcTxValid,
-    isCartEmpty,
-    isSubmittingOrder,
-    newsletterState,
-    orderDrawerOpen,
-    paymentButtonState,
-    paymentConfirmations,
-    productError,
-    productLoading,
-    products,
-    searchTerm,
-    selectedPayment,
-    submissionError,
-    termsOpen,
-    totals,
-    venmoState,
-    fallbackMessage,
-    activeProductId,
-    activeProduct,
-    openProductDetail,
-    closeProductDetail,
-    addToCart,
-    updateCartItem,
-    clearCart,
-    applyPromo,
-    removePromo,
-    subscribeNewsletter,
-    updateVenmoQr,
-    ensureCoinbaseReady,
-    resetCoinbaseState,
-    prepareAndSubmitOrder,
-    updateAutoFreeShippingPromo,
-    ensureRoute,
-    setRoute,
-    confirmAdult,
-  ]);
+  };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
-};
+}
 
 export const useAppContext = () => {
   const context = useContext(AppContext);

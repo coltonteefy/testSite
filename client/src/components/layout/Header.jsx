@@ -14,7 +14,7 @@ const NAV_LINKS = [
 const Header = () => {
   const {
     currentRoute,
-    setRoute,
+    setCurrentRoute,
     ensureRoute,
     searchTerm,
     setSearchTerm,
@@ -46,8 +46,17 @@ const Header = () => {
   const showSuggestions = suggestionItems.length > 0;
   const showNoResults = hasQuery && !showSuggestions;
 
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    ensureRoute('home');
+  };
+
+  const handleNavClick = (route) => {
+    ensureRoute(route); // Change to use ensureRoute instead of setCurrentRoute
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-transparent">
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
       <nav
         className={cn(
           'flex w-full flex-col gap-4 border-b border-gray-200 bg-white/95 px-4 py-3 text-primary shadow-sm transition-all backdrop-blur md:flex-row md:items-center md:justify-between lg:px-16 xl:px-24',
@@ -56,11 +65,20 @@ const Header = () => {
       >
         <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:gap-8">
           <div className="flex items-center gap-3">
-            <img
-              src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
-              alt="Midway Grays"
-              className="h-10 w-auto"
-            />
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                ensureRoute('home'); // Change to use ensureRoute
+              }}
+              className="flex items-center gap-2"
+            >
+              <img
+                src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
+                alt="Midway Grays"
+                className="h-10 w-auto"
+              />
+            </a>
           </div>
           <div className="flex items-center gap-4">
             {NAV_LINKS.map((link) => {
@@ -69,7 +87,7 @@ const Header = () => {
                 <button
                   key={link.id}
                   type="button"
-                  onClick={() => setRoute(link.id)}
+                  onClick={() => ensureRoute(link.id)} // Change to use ensureRoute
                   className={cn(
                     'text-sm font-semibold uppercase tracking-[0.25em] text-primary-blue-dark transition-colors hover:text-primary-blue',
                     isActive && 'text-primary-blue',
