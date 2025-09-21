@@ -377,9 +377,11 @@ export function AppProvider({ children }) {
   }, []);
 
   const openProductDetail = useCallback((id, product) => {
+    const productSlug = product.name.toLowerCase().replace(/\s+/g, '-');
+    window.history.pushState({}, '', `/product/${productSlug}`);
     setActiveProductId(id);
-    setActiveProduct(product);
-    setCurrentRoute('product'); // This triggers the route change
+    setActiveProduct(product); // Add this line to set the active product
+    setCurrentRoute('product');
   }, []);
 
   const closeProductDetail = useCallback(() => {
@@ -705,6 +707,39 @@ export function AppProvider({ children }) {
     setIsAdult(true);
     writeSession('isAdult', 'true');
   }, []);
+
+  // Add this effect to handle initial routing
+  useEffect(() => {
+    const handleInitialRoute = () => {
+      const path = window.location.pathname;
+      
+      if (path === '/shop') {
+        setCurrentRoute('shop');
+      } else if (path.startsWith('/product/')) {
+        const productSlug = path.split('/').pop();
+        // Find product by slug
+        const productEntry = Object.entries(products).find(([_, product]) => 
+          product.name.toLowerCase().replace(/\s+/g, '-') === productSlug
+        );
+        
+        if (productEntry) {
+          const [id, product] = productEntry;
+          setActiveProductId(id);
+          setActiveProduct(product);
+          setCurrentRoute('product');
+        } else {
+          // Product not found, redirect to shop
+          window.history.replaceState({}, '', '/shop');
+          setCurrentRoute('shop');
+        }
+      }
+    };
+
+    // Only run when products are loaded
+    if (Object.keys(products).length > 0) {
+      handleInitialRoute();
+    }
+  }, [products]); // Add products as dependency
 
   // Update the context value
   const value = {
