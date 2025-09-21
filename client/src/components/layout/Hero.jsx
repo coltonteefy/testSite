@@ -62,7 +62,7 @@ const Hero = () => {
 
       {/* Right side with Spline and Images */}
       <motion.div
-        className="relative h-[400px] md:h-[600px] md:w-1/2"
+        className="relative h-[200px] md:h-[420px] md:w-1/2"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}

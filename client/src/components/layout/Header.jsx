@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
+import { useEffect, useMemo, useState } from 'react';
 
 const NAV_LINKS = [
   { id: 'shop', label: 'Shop' },
@@ -25,6 +25,7 @@ const Header = () => {
     openProductDetail,
   } = useAppContext();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handler = () => {
@@ -57,12 +58,81 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
-      <nav
+      {/* Mobile Header - Only visible on mobile */}
+      <div className="flex items-center justify-between p-4 md:hidden border-b border-gray-200">
+        <a href="/" onClick={handleLogoClick}>
+          <img
+            src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/officialLOGO.png"
+            alt="Midway Grays"
+            className="h-10 w-auto"
+          />
+        </a>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="flex items-center gap-2 border-primary-blue/50 bg-primary-blue/10 text-primary-blue hover:bg-primary-blue/20"
+            onClick={() => setOrderDrawerOpen(true)}
+          >
+            <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
+            {cartItemCount > 0 && (
+              <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary-blue px-2 text-xs font-semibold text-white">
+                {cartItemCount}
+              </span>
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            <Menu className="h-6 w-6" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile Menu - Slides down when menu is open */}
+      <div
         className={cn(
-          'flex w-full flex-col gap-4 border-b border-gray-200 bg-white/95 px-4 py-3 text-primary shadow-sm transition-all backdrop-blur md:flex-row md:items-center md:justify-between lg:px-16 xl:px-24',
-          isScrolled && 'shadow-lg',
+          'md:hidden bg-white overflow-hidden transition-all duration-200 ease-in-out',
+          isMobileMenuOpen ? 'max-h-[500px]' : 'max-h-0'
         )}
       >
+        <div className="p-4 space-y-4">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Input
+              value={searchTerm}
+              onChange={(event) => {
+                ensureRoute('shop');
+                setSearchTerm(event.target.value);
+              }}
+              placeholder="Search peptides..."
+              className="w-full border-gray-300 pl-9"
+            />
+          </div>
+          <nav className="flex flex-col gap-2">
+            {NAV_LINKS.map((link) => (
+              <button
+                key={link.id}
+                onClick={() => {
+                  ensureRoute(link.id);
+                  setIsMobileMenuOpen(false);
+                }}
+                className={cn(
+                  'text-left py-2 px-3 rounded-lg text-sm font-semibold uppercase tracking-[0.25em] text-primary-blue-dark',
+                  currentRoute === link.id && 'bg-primary-blue/10 text-primary-blue'
+                )}
+              >
+                {link.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* Existing Desktop Navigation - Hidden on mobile */}
+      <nav className="hidden md:flex w-full flex-col gap-4 border-b border-gray-200 bg-white/95 px-4 py-3 text-primary shadow-sm transition-all backdrop-blur md:flex-row md:items-center md:justify-between lg:px-16 xl:px-24">
         <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:gap-8">
           <div className="flex items-center gap-3">
             <a

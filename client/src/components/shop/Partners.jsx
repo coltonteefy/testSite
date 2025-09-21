@@ -20,7 +20,7 @@ const PARTNERS = [
   {
     name: 'Orbitrex Peptides',
     description: 'Trusted provider with rigorous quality control.',
-    href: 'https://orbitrexpeptides.com/',
+    href: 'https://orbitrexpeptide.com/',
     image: 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/orbitrex.png',
   },
 ];
