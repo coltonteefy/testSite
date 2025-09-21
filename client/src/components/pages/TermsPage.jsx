@@ -98,7 +98,7 @@ const TermsPage = () => {
           <p>If you have any questions about these Terms and Conditions, contact us at:</p>
           <div className="mt-4 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-lg">✉️</span>
+              <i className="fa-regular fa-envelope text-xl text-primary-blue" />
               <a
                 href="mailto:contact@midwaygrays.com"
                 className="text-primary-blue hover:underline"
@@ -107,7 +107,7 @@ const TermsPage = () => {
               </a>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-lg">📞</span>
+              <i className="fa-solid fa-phone text-xl text-primary-blue" />
               <a
                 href="tel:4046300071"
                 className="text-primary-blue hover:underline"

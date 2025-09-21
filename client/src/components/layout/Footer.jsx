@@ -35,9 +35,18 @@ const Footer = () => {
             </div>
             <p className="mb-4 text-sm text-gray-100">Balanced access, quality, and price.</p>
             <ul className="space-y-2 text-sm text-gray-100">
-              <li className="flex items-center gap-2"><span>✅</span>Trusted products</li>
-              <li className="flex items-center gap-2"><span>📨</span>Fast support</li>
-              <li className="flex items-center gap-2"><span>🚚</span>Quick shipping</li>
+              <li className="flex items-center gap-2">
+                <i className="fa-solid fa-check text-xl" />
+                Trusted products
+              </li>
+              <li className="flex items-center gap-2">
+                <i className="fa-regular fa-comment text-xl" />
+                Fast support
+              </li>
+              <li className="flex items-center gap-2">
+                <i className="fa-solid fa-truck text-xl" />
+                Quick shipping
+              </li>
             </ul>
           </div>
 

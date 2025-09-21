@@ -60,57 +60,17 @@ const Hero = () => {
         </div>
       </motion.div>
 
-      {/* Right side with Spline and Images */}
-      <motion.div
-        className="relative h-[200px] md:h-[420px] md:w-1/2"
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <div className="absolute inset-0 overflow-hidden rounded-3xl">
-          {/* Background gradient */}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary-blue/10 via-white to-dark-teal/10" />
-          
-          {/* Spline container */}
-          <div className="absolute inset-0 z-10 opacity-80">
-            <iframe
-              src="https://my.spline.design/venturadaccord2copycopy-iOeF1h9eOZyNW4lCTWoX263y/"
-              className="h-full w-full"
-              allow="autoplay; fullscreen; xr-spatial-tracking"
-              title="Hero Animation"
-              loading="lazy"
-              allowFullScreen
-              style={{ pointerEvents: 'none' }}
-            />
-          </div>
-
-          {/* Research images */}
-          <div className="absolute inset-0 z-20 flex items-center justify-center">
-            <img
-              src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/hero_image.PNG"
-              alt="Midway Grays Research"
-              className="hidden w-full object-contain p-8 md:block"
-            />
-            <img
-              src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/mobile_hero.PNG"
-              alt="Midway Grays Research"
-              className="block w-full object-contain p-8 md:hidden"
-            />
-          </div>
-        </div>
-      </motion.div>
+      {/* Right side - replacing Spline content */}
+      <div className="hidden md:block flex-1">
+        <img
+          src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/heroImage.jpg"
+          alt="Research Quality Illustration"
+          className="w-3/4 h-[400px] object-cover rounded-2xl mx-auto border-2 border-primary-blue/20 bg-white/50 p-4 shadow-lg"
+        />
+      </div>
     </section>
   );
 };
 
 export default Hero;
-
-
-
-import { motion as Motion } from 'framer-motion';
-
-const scrollToProducts = () => {
-  const section = document.getElementById('peptides-section');
-  if (section) section.scrollIntoView({ behavior: 'smooth' });
-};
 
