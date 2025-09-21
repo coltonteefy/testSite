@@ -15,9 +15,9 @@ import FaqSection from '@/components/shop/FaqSection';
 import OrderDrawer from '@/components/order/OrderDrawer';
 import FloatingCartButton from '@/components/order/FloatingCartButton';
 import ConfirmationModal from '@/components/order/ConfirmationModal';
-import TermsModal from '@/components/common/TermsModal';
 import ProductDetailDialog from '@/components/shop/ProductDetailDialog';
 import ShopPage from '@/components/shop/ShopPage'; // Add this import
+import TermsPage from '@/components/pages/TermsPage';
 import { cn } from '@/lib/utils';
 
 const pageTransition = {
@@ -88,6 +88,13 @@ const renderActiveRoute = ({ currentRoute, productLoading, fallbackMessage }) =>
         >
           <FaqSection />
         </motion.div>
+      ) : currentRoute === 'terms' ? (
+        <motion.div
+          key="terms"
+          {...pageTransition}
+        >
+          <TermsPage />
+        </motion.div>
       ) : (
         <motion.div
           key="home"
@@ -139,7 +146,6 @@ const HomePage = () => {
       <FloatingCartButton />
       <OrderDrawer />
       <ConfirmationModal />
-      <TermsModal />
     </div>
   );
 };

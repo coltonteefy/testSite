@@ -4,13 +4,19 @@ import { Input } from '@/components/ui/input';
 import { useAppContext } from '@/context/AppContext';
 
 const Footer = () => {
-  const { subscribeNewsletter, newsletterState, setTermsOpen } = useAppContext();
+  const { subscribeNewsletter, newsletterState, setCurrentRoute } = useAppContext();
   const [email, setEmail] = useState('');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!/.+@.+\..+/.test(email.trim())) return;
     await subscribeNewsletter(email.trim());
+  };
+
+  const handleTermsClick = (e) => {
+    e.preventDefault();
+    setCurrentRoute('terms');
+    window.history.pushState({}, '', '/terms');
   };
 
   const isLoading = newsletterState.status === 'loading';
@@ -113,7 +119,7 @@ const Footer = () => {
 
         <div className="mx-auto max-w-3xl rounded-xl bg-white/10 px-5 py-4 text-sm text-white">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <button type="button" onClick={() => setTermsOpen(true)} className="hover:text-gray-200">
+            <button type="button" onClick={handleTermsClick} className="hover:text-gray-200">
               Terms &amp; Conditions
             </button>
             <span className="opacity-60">|</span>
