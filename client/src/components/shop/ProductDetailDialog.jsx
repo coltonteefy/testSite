@@ -190,11 +190,20 @@ const ProductDetailDialog = () => {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Button size="lg" onClick={handleAddToCart} className="flex items-center gap-2">
-                <i className="fa-solid fa-cart-plus" aria-hidden="true" />
-                Add to Cart
+              <Button 
+                size="lg" 
+                onClick={handleAddToCart} 
+                className="flex items-center gap-2 w-full md:w-auto bg-primary-blue hover:bg-primary-blue-dark"
+              >
+                <i className="fa-solid fa-plus" aria-hidden="true" />
+                Add
               </Button>
-              <Button size="lg" variant="outline" onClick={handleBack}>
+              <Button 
+                size="lg" 
+                variant="outline" 
+                onClick={handleBack}
+                className="w-full md:w-auto"
+              >
                 Continue Shopping
               </Button>
             </div>

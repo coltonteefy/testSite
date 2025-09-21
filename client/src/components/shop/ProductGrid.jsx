@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
+import { AddToCartButton } from '@/components/ui/AddToCartButton';
 import { useAppContext } from '@/context/AppContext';
 
 const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
@@ -88,26 +89,17 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button
-          className="w-full"
-          variant={isOutOfStock ? 'secondary' : 'outline'}
+          variant="outline"
           onClick={onView}
-          disabled={isOutOfStock}
-        >
-          {isOutOfStock ? 'View' : 'View'}
-        </Button>
-        <Button
           className="w-full"
-          disabled={isOutOfStock}
-          onClick={() => onAdd(id, product)}
-          variant={isOutOfStock ? 'secondary' : 'default'}
         >
-          {isOutOfStock ? 'Out of Stock' : (
-            <span className="flex items-center justify-center gap-2">
-              <i className="fa-solid fa-plus" />
-              Add
-            </span>
-          )}
+          View
         </Button>
+        <AddToCartButton
+          onClick={onAdd}
+          fullWidth
+          disabled={isOutOfStock}
+        />
       </div>
     </article>
   );
