@@ -165,32 +165,51 @@ export function AppProvider({ children }) {
     return LOCAL_FREE_SHIP_CITIES.includes(cityKey);
   }, [contactInfo.city, contactInfo.state]);
 
-  const getShippingCost = useCallback(() => {
-    const code = (appliedPromo?.code || '').trim().toUpperCase();
-    if (appliedPromo && (appliedPromo.type === 'free_shipping' || code === AUTO_FREESHIP_CODE)) return 0;
-    if (isLocalFreeShipping()) return 0;
-    return BASE_SHIPPING_COST;
-  }, [appliedPromo, isLocalFreeShipping]);
+  // somewhere near your other constants
+const FREE_SHIP_SUBTOTAL = 200; // adjust if needed
 
-  const computeTotals = useCallback(() => {
-    const rawSubtotal = Object.values(cart).reduce((sum, item) => sum + item.price * item.quantity, 0);
-    let discount = 0;
-    if (appliedPromo) {
-      const value = Number(appliedPromo.value) || 0;
-      if (appliedPromo.type === 'percent') discount = round2(rawSubtotal * (value / 100));
-      else if (appliedPromo.type === 'fixed') discount = round2(Math.min(rawSubtotal, value));
-    }
-    const discountedSubtotal = round2(Math.max(0, rawSubtotal - discount));
-    const shipping = getShippingCost();
-    const total = round2(discountedSubtotal + shipping);
-    return {
-      rawSubtotal: round2(rawSubtotal),
-      discount,
-      discountedSubtotal,
-      shipping,
-      total,
-    };
-  }, [appliedPromo, cart, getShippingCost]);
+// 1) unify shipping logic
+const getShippingCost = useCallback((subtotal) => {
+  const code = (appliedPromo?.code || "").trim().toUpperCase();
+  const hasFreeShipPromo =
+    appliedPromo &&
+    (appliedPromo.type === "free_shipping" || code === AUTO_FREESHIP_CODE);
+
+  if (hasFreeShipPromo) return 0;
+  if (isLocalFreeShipping()) return 0;
+  if (subtotal >= FREE_SHIP_SUBTOTAL) return 0;
+
+  return BASE_SHIPPING_COST;
+}, [appliedPromo, isLocalFreeShipping /* add AUTO_FREESHIP_CODE/BASE_SHIPPING_COST if not constants */]);
+
+// 2) compute totals once, no duplicate 'shipping'
+const computeTotals = useCallback(() => {
+  const rawSubtotal = Object.values(cart)
+    .reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  let discount = 0;
+  if (appliedPromo) {
+    const value = Number(appliedPromo.value) || 0;
+    if (appliedPromo.type === "percent") discount = round2(rawSubtotal * (value / 100));
+    else if (appliedPromo.type === "fixed") discount = round2(Math.min(rawSubtotal, value));
+  }
+
+  const discountedSubtotal = round2(Math.max(0, rawSubtotal - discount));
+
+  // If your free-ship threshold should use the discounted subtotal instead,
+  // pass `discountedSubtotal` here.
+  const shipping = getShippingCost(rawSubtotal);
+
+  const total = round2(discountedSubtotal + shipping);
+
+  return {
+    rawSubtotal: round2(rawSubtotal),
+    discount,
+    discountedSubtotal,
+    shipping,
+    total,
+  };
+}, [appliedPromo, cart, getShippingCost]);
 
   const cartItemCount = useMemo(
     () => Object.values(cart).reduce((sum, item) => sum + item.quantity, 0),
