@@ -1,25 +1,34 @@
-import { memo } from 'react';
-import { Button } from '@/components/ui/button';
-import { AddToCartButton } from '@/components/ui/AddToCartButton';
-import { useAppContext } from '@/context/AppContext';
+import { memo } from "react";
+import { Button } from "@/components/ui/button";
+import { AddToCartButton } from "@/components/ui/AddToCartButton";
+import { useAppContext } from "@/context/AppContext";
 
-const productPlaceholder = 'https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg';
+const productPlaceholder =
+  "https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/BLANK_VIAL.jpg";
 
-const ProductGrid = ({ limit }) => {
-  const { 
-    filteredProducts = {}, 
-    addToCart, 
-    openProductDetail 
+const ProductGrid = ({ limit, filterFn }) => {
+  const {
+    filteredProducts = {},
+    addToCart,
+    openProductDetail,
   } = useAppContext();
 
-  // Limit the number of products if specified
-  const products = limit 
-    ? Object.entries(filteredProducts).slice(0, limit)
-    : Object.entries(filteredProducts);
+  // Start from context-provided products
+  let entries = Object.entries(filteredProducts);
+
+  // Optional filter from parent (e.g., featured only)
+  if (typeof filterFn === "function") {
+    entries = entries.filter(([id, product]) => filterFn(product, id));
+  }
+
+  // Optional limit
+  if (typeof limit === "number") {
+    entries = entries.slice(0, limit);
+  }
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {products.map(([id, product]) => (
+      {entries.map(([id, product]) => (
         <ProductCard
           key={id}
           id={id}
@@ -32,24 +41,26 @@ const ProductGrid = ({ limit }) => {
   );
 };
 
-// Update ProductCard to accept and use onView
 const ProductCard = memo(({ id, product, onAdd, onView }) => {
   const inventory = product?.currentInventory ?? 0;
   const isOutOfStock = inventory <= 0;
-  const vialWeight = product?.totalVialWeight ? `${product.totalVialWeight}mg` : 'N/A';
+  const vialWeight = product?.totalVialWeight ? `${product.totalVialWeight}mg` : "N/A";
   const priceValue = product?.sellPricePerVial ?? product?.price;
-  const priceDisplay = typeof priceValue === 'number' ? `$${priceValue.toFixed(2)}` : 'Price N/A';
+  const priceDisplay =
+    typeof priceValue === "number" ? `$${priceValue.toFixed(2)}` : "Price N/A";
 
   const inventoryBadge = (() => {
     if (inventory <= 0) return null;
-    let badgeColor = 'bg-green-500';
-    let textColor = 'text-green-500';
+    let badgeColor = "bg-green-500";
+    let textColor = "text-green-500";
     if (inventory < 5) {
-      badgeColor = 'bg-yellow-500';
-      textColor = 'text-yellow-500';
+      badgeColor = "bg-yellow-500";
+      textColor = "text-yellow-500";
     }
     return (
-      <div className={`ml-auto inline-flex items-center rounded-full bg-opacity-10 px-2 py-1 text-xs font-semibold ${textColor}`}>
+      <div
+        className={`ml-auto inline-flex items-center rounded-full bg-opacity-10 px-2 py-1 text-xs font-semibold ${textColor}`}
+      >
         <span className={`mr-2 h-2 w-2 animate-pulse rounded-full ${badgeColor}`} />
         Inventory: {inventory}
       </div>
@@ -62,10 +73,10 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
         <div className="relative w-full overflow-hidden rounded-xl">
           <img
             src={product?.image || productPlaceholder}
-            alt={product?.name || 'Product'}
+            alt={product?.name || "Product"}
             className="w-full object-contain"
-            onError={(event) => {
-              event.currentTarget.src = productPlaceholder;
+            onError={(e) => {
+              e.currentTarget.src = productPlaceholder;
             }}
           />
           {isOutOfStock && (
@@ -88,24 +99,15 @@ const ProductCard = memo(({ id, product, onAdd, onView }) => {
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <Button
-          variant="outline"
-          onClick={onView}
-          className="w-full"
-          disabled={isOutOfStock}
-        >
+        <Button variant="outline" onClick={onView} className="w-full" disabled={isOutOfStock}>
           View
         </Button>
-        <AddToCartButton
-          onClick={onAdd}
-          fullWidth
-          disabled={isOutOfStock}
-        />
+        <AddToCartButton onClick={onAdd} fullWidth disabled={isOutOfStock} />
       </div>
     </article>
   );
 });
 
-ProductCard.displayName = 'ProductCard';
+ProductCard.displayName = "ProductCard";
 
 export default ProductGrid;
