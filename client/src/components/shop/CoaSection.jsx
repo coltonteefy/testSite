@@ -14,7 +14,7 @@ const CoaSection = () => {
     <section id="coa" className="mt-12 rounded-3xl bg-white p-6 shadow-lg sm:p-10">
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-6xl font-black text-gray-800 uppercase tracking-wide">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-gray-800 uppercase tracking-wide">
             Certificates of Analysis
           </h1>
           <p className="mt-2 text-gray-600">

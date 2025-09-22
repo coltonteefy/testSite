@@ -18,7 +18,7 @@ const FAQ_ENTRIES = [
 const FaqSection = () => (
 	<section id="faq" className="mt-12 flex flex-col gap-6">
 		<div>
-			<h1 className="text-6xl font-black text-gray-800 uppercase tracking-wide">
+			<h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-gray-800 uppercase tracking-wide">
 				Frequently Asked Questions
 			</h1>
 			<p className="mt-2 text-gray-600">
