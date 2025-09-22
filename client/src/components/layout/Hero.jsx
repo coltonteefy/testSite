@@ -63,9 +63,9 @@ const Hero = () => {
       {/* Right side - replacing Spline content */}
       <div className="hidden md:block flex-1">
         <img
-          src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/heroImage.jpg"
+          src="https://raw.githubusercontent.com/coltonteefy/Midway-Grays/refs/heads/main/assets/heroRightTrans.png"
           alt="Research Quality Illustration"
-          className="w-3/4 h-[400px] object-cover rounded-2xl mx-auto border-2 border-primary-blue/20 bg-white/50 p-4 shadow-lg"
+          className="w-3/4 h-auto object-cover rounded-2xl mx-auto "
         />
       </div>
     </section>
